@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: pip install requests
+      - run: pip install requests pillow
 
       - name: Generate & Push 3 Distinct News Posts
         env:
@@ -30,10 +30,11 @@ jobs:
           BLOGGER_IS_DRAFT: "true"
         run: python scripts/generate_and_publish.py
 
-      - name: Save Rotation History & FB Teasers
+      - name: Save Rotation History, FB Teasers & Assets
         run: |
           git config user.name "diploman-news-bot"
           git config user.email "bot@diplomantimes.com"
           git add data/history.json data/latest_fb_teasers.txt
+          [ -d assets/generated ] && git add assets/generated/ || true
           git diff --cached --quiet || git commit -m "chore: update news rotation history & fb teasers [skip ci]"
           git push
