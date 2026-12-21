@@ -1,0 +1,17 @@
+{
+  "post1_wire_desk": {
+    "label": "Headlines Editorial",
+    "baseLabels": ["Governance Intelligence", "Headlines Editorial", "Nigeria", "News Analysis"],
+    "defaultDraft": true
+  },
+  "post2_deep_dive": {
+    "label": "Policy Deep Dive",
+    "baseLabels": ["Policy Breakdown", "Policy Deep Dive", "Nigeria", "News Analysis"],
+    "defaultDraft": true
+  },
+  "post3_intel_memo": {
+    "label": "Security Advisory",
+    "baseLabels": ["Security Advisory", "Risk Profile", "Nigeria", "News Analysis"],
+    "defaultDraft": true
+  }
+}
