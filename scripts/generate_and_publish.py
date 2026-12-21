@@ -16,8 +16,13 @@ GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
 GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"]
 GOOGLE_REFRESH_TOKEN = os.environ["GOOGLE_REFRESH_TOKEN"]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-FALLBACK_MODELS = [MODEL, "gemini-3.8-flash", "gemini-3.0-flash"]
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
+
+DESK_BANNERS = {
+    "post1_wire_desk": "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main/assets/wire-desk-banner.jpg",
+    "post2_deep_dive": "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main/assets/deep-dive-banner.jpg",
+    "post3_intel_memo": "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main/assets/intel-memo-banner.jpg",
+}
 
 
 def load_json(path: Path):
@@ -49,14 +54,17 @@ def list_available_models() -> list[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     resp = requests.get(url, timeout=30)
     resp.raise_for_status()
+    skip = ("tts", "image", "embedding", "vision", "audio")
+    preferred = ["gemini-3-flash-preview", "gemini-flash-lite-latest"]
     models = []
     for m in resp.json().get("models", []):
         if "generateContent" in m.get("supportedGenerationMethods", []):
             name = m["name"].replace("models/", "")
-            # Prioritize Flash models so runs stay fast and within free-tier quotas
+            if any(s in name for s in skip):
+                continue
             if "flash" in name or "pro" in name:
                 models.append(name)
-    return models
+    return preferred + [m for m in models if m not in preferred]
 
 
 def call_gemini(prompt: str) -> dict:
@@ -65,9 +73,9 @@ def call_gemini(prompt: str) -> dict:
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
     }
     try:
-        candidates = [MODEL] + list_available_models()
+        candidates = list_available_models() + [MODEL]
     except Exception:
-        candidates = [MODEL, "gemini-2.5-flash", "gemini-2.0-flash"]
+        candidates = ["gemini-3-flash-preview", "gemini-flash-lite-latest", MODEL]
 
     last_error = None
     for model_name in dict.fromkeys(candidates):
@@ -84,6 +92,7 @@ def call_gemini(prompt: str) -> dict:
             print(f"Success using model: {model_name}")
             return json.loads(raw_text)
     raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
+
 
 def publish_to_blogger(
     title: str, html: str, labels: list[str], published_utc: str, access_token: str
@@ -142,8 +151,20 @@ def main():
         )
         article = call_gemini(prompt)
         labels = label_cfg[key]["baseLabels"] + [iso_week]
+
+        banner_url = DESK_BANNERS.get(key, "")
+        banner_html = (
+            f'<div style="margin-bottom:20px;">'
+            f'<img src="{banner_url}" alt="{article["title"]}" '
+            f'style="width:100%;height:auto;border-radius:8px;display:block;" />'
+            f'</div>\n'
+            if banner_url
+            else ""
+        )
+        final_html = banner_html + article["html"]
+
         result = publish_to_blogger(
-            article["title"], article["html"], labels, published_utc, access_token
+            article["title"], final_html, labels, published_utc, access_token
         )
 
         if article.get("leadState"):
