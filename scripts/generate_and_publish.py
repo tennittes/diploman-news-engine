@@ -37,9 +37,10 @@ def get_blogger_access_token() -> str:
         },
         timeout=30,
     )
+    if not resp.ok:
+        print("OAuth token error:", resp.status_code, resp.text)
     resp.raise_for_status()
     return resp.json()["access_token"]
-
 
 def call_gemini(prompt: str) -> dict:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={GEMINI_API_KEY}"
