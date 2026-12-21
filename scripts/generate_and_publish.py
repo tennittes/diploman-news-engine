@@ -81,7 +81,14 @@ def call_gemini(prompt: str) -> dict:
     for model_name in dict.fromkeys(candidates):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
         for attempt in range(2):
-            resp = requests.post(url, json=payload, timeout=90)
+            try:
+                resp = requests.post(url, json=payload, timeout=120)
+            except requests.exceptions.RequestException as exc:
+                last_error = f"{model_name} -> {type(exc).__name__}: {exc}"
+                print(f"Gemini {model_name} network error/timeout ({type(exc).__name__}), retrying/falling back...")
+                time.sleep(3)
+                continue
+
             if resp.status_code in (404, 429, 500, 502, 503, 504):
                 last_error = f"{model_name} -> {resp.status_code}: {resp.text[:200]}"
                 print(f"Gemini {model_name} returned {resp.status_code}, retrying/falling back...")
@@ -92,7 +99,6 @@ def call_gemini(prompt: str) -> dict:
             print(f"Success using model: {model_name}")
             return json.loads(raw_text)
     raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
-
 
 def publish_to_blogger(
     title: str, html: str, labels: list[str], published_utc: str, access_token: str
