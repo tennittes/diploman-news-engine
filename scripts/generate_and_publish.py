@@ -11,7 +11,9 @@ DATA_DIR = ROOT / "data"
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 BLOGGER_BLOG_ID = os.environ["BLOGGER_BLOG_ID"]
-BLOGGER_ACCESS_TOKEN = os.environ["BLOGGER_ACCESS_TOKEN"]
+GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
+GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"]
+GOOGLE_REFRESH_TOKEN = os.environ["GOOGLE_REFRESH_TOKEN"]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
 
@@ -22,6 +24,21 @@ def load_json(path: Path):
 
 def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def get_blogger_access_token() -> str:
+    resp = requests.post(
+        "https://oauth2.googleapis.com/token",
+        data={
+            "client_id": GOOGLE_CLIENT_ID,
+            "client_secret": GOOGLE_CLIENT_SECRET,
+            "refresh_token": GOOGLE_REFRESH_TOKEN,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    resp.raise_for_status()
+    return resp.json()["access_token"]
 
 
 def call_gemini(prompt: str) -> dict:
@@ -36,10 +53,12 @@ def call_gemini(prompt: str) -> dict:
     return json.loads(raw_text)
 
 
-def publish_to_blogger(title: str, html: str, labels: list[str], published_utc: str):
+def publish_to_blogger(
+    title: str, html: str, labels: list[str], published_utc: str, access_token: str
+):
     url = f"https://www.googleapis.com/blogger/v3/blogs/{BLOGGER_BLOG_ID}/posts/?isDraft={'true' if IS_DRAFT else 'false'}"
     headers = {
-        "Authorization": f"Bearer {BLOGGER_ACCESS_TOKEN}",
+        "Authorization": f"Bearer {access_token}",
         "Content-Type": "application/json",
     }
     body = {
@@ -67,6 +86,8 @@ def main():
     payload_path = DATA_DIR / "latest_payload.json"
     data_payload = payload_path.read_text(encoding="utf-8")
 
+    access_token = get_blogger_access_token()
+
     style_key = str(day_number % rules["rotationModulo"])
     lede_instruction = rules["ledeStyles"][style_key]["instruction"]
 
@@ -89,7 +110,9 @@ def main():
         )
         article = call_gemini(prompt)
         labels = label_cfg[key]["baseLabels"] + [iso_week]
-        result = publish_to_blogger(article["title"], article["html"], labels, published_utc)
+        result = publish_to_blogger(
+            article["title"], article["html"], labels, published_utc, access_token
+        )
 
         if article.get("leadState"):
             forbidden.add(article["leadState"])
