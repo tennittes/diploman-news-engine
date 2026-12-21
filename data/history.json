@@ -1,3 +1,25 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "date": "2026-12-21",
+      "postType": "post1_wire_desk",
+      "leadState": "Abia",
+      "theme": "Infrastructure Expansion vs. Humanitarian Risk",
+      "bloggerPostId": "3878659411261675931"
+    },
+    {
+      "date": "2026-12-21",
+      "postType": "post2_deep_dive",
+      "leadState": "Enugu",
+      "theme": "Infrastructure Commissioning, Digital Governance, and Institutional Service Delivery",
+      "bloggerPostId": "6837781285960452872"
+    },
+    {
+      "date": "2026-12-21",
+      "postType": "post3_intel_memo",
+      "leadState": "Lagos",
+      "theme": "Industrial Safety and Seasonal Risk Management",
+      "bloggerPostId": "8597062565911079163"
+    }
+  ]
 }
