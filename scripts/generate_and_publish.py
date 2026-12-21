@@ -1,8 +1,12 @@
+import base64
 import datetime as dt
+import io
 import json
 import os
 from pathlib import Path
+import textwrap
 import time
+from PIL import Image, ImageDraw, ImageFont
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,10 +22,10 @@ GOOGLE_REFRESH_TOKEN = os.environ["GOOGLE_REFRESH_TOKEN"]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
 
-DESK_BANNERS = {
-    "post1_wire_desk": "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main/assets/wire-desk-banner.jpg",
-    "post2_deep_dive": "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main/assets/deep-dive-banner.jpg",
-    "post3_intel_memo": "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main/assets/intel-memo-banner.jpg",
+DESK_STYLE = {
+    "post1_wire_desk": ("WIRE DESK", "#B91C1C"),      # Crimson
+    "post2_deep_dive": ("DEEP DIVE", "#1D4ED8"),      # Royal Blue
+    "post3_intel_memo": ("INTEL MEMO", "#0F766E"),    # Teal
 }
 
 
@@ -31,6 +35,40 @@ def load_json(path: Path):
 
 def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def generate_banner_data_uri(post_key: str, title: str, date_str: str) -> str:
+    label, accent = DESK_STYLE.get(post_key, ("DIPLOMAN TIMES", "#1E293B"))
+    w, h = 1200, 630
+    img = Image.new("RGB", (w, h), "#0F172A")
+    draw = ImageDraw.Draw(img)
+
+    # Left accent bar & top badge
+    draw.rectangle([0, 0, 24, h], fill=accent)
+    draw.rectangle([64, 64, 340, 122], fill=accent)
+
+    try:
+        font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
+        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 54)
+        font_meta = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
+    except OSError:
+        font_badge = font_title = font_meta = ImageFont.load_default()
+
+    draw.text((84, 78), label, fill="#FFFFFF", font=font_badge)
+
+    wrapped = textwrap.wrap(title, width=30)[:4]
+    y = 175
+    for line in wrapped:
+        draw.text((64, y), line, fill="#F8FAFC", font=font_title)
+        y += 70
+
+    draw.line([(64, 520), (1136, 520)], fill="#334155", width=2)
+    draw.text((64, 545), f"DIPLOMAN TIMES  |  {date_str}", fill="#94A3B8", font=font_meta)
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=88)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{b64}"
 
 
 def get_blogger_access_token() -> str:
@@ -100,6 +138,7 @@ def call_gemini(prompt: str) -> dict:
             return json.loads(raw_text)
     raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
 
+
 def publish_to_blogger(
     title: str, html: str, labels: list[str], published_utc: str, access_token: str
 ):
@@ -159,14 +198,12 @@ def main():
         article = call_gemini(prompt)
         labels = label_cfg[key]["baseLabels"] + [iso_week]
 
-        banner_url = DESK_BANNERS.get(key, "")
+        banner_src = generate_banner_data_uri(key, article["title"], formatted_date)
         banner_html = (
             f'<div style="margin-bottom:20px;">'
-            f'<img src="{banner_url}" alt="{article["title"]}" '
+            f'<img src="{banner_src}" alt="{article["title"]}" '
             f'style="width:100%;height:auto;border-radius:8px;display:block;" />'
             f'</div>\n'
-            if banner_url
-            else ""
         )
         final_html = banner_html + article["html"]
 
