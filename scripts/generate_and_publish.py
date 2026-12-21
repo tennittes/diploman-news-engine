@@ -2,6 +2,7 @@ import datetime as dt
 import json
 import os
 from pathlib import Path
+import time
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,16 +43,23 @@ def get_blogger_access_token() -> str:
     resp.raise_for_status()
     return resp.json()["access_token"]
 
+
 def call_gemini(prompt: str) -> dict:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
     }
-    resp = requests.post(url, json=payload, timeout=90)
-    resp.raise_for_status()
-    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(raw_text)
+    for attempt in range(3):
+        resp = requests.post(url, json=payload, timeout=90)
+        if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+            wait = 5 * (attempt + 1)
+            print(f"Gemini returned {resp.status_code}, retrying in {wait}s...")
+            time.sleep(wait)
+            continue
+        resp.raise_for_status()
+        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return json.loads(raw_text)
 
 
 def publish_to_blogger(
