@@ -10,8 +10,10 @@ Structure:
    - Alert Level
    - Trigger Event
    - Operational Impact / Recommended Posture
-4. Output ONLY valid JSON:
-{"title": "...", "leadState": "...", "theme": "...", "html": "..."}
+4. Do NOT repeat the article title at the top of the `html` field.
+5. Facebook Teaser (`fb_teaser`): Write a crisp, scannable 3–5 line teaser for Socio Memo (plain text only—no HTML, no links). Highlight the top 2–3 risk signals/alert levels and end with a brief call-to-action to read the full Intelligence Memo on Diploman Times.
+6. Output ONLY valid JSON:
+{"title": "...", "leadState": "...", "theme": "...", "html": "...", "fb_teaser": "..."}
 
 Source Data (B1/B2/B3):
 {{DATA_PAYLOAD}}
