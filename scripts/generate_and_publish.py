@@ -12,7 +12,7 @@ DATA_DIR = ROOT / "data"
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 BLOGGER_BLOG_ID = os.environ["BLOGGER_BLOG_ID"]
 BLOGGER_ACCESS_TOKEN = os.environ["BLOGGER_ACCESS_TOKEN"]
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
 
 
