@@ -20,6 +20,27 @@
       "leadState": "Lagos",
       "theme": "Industrial Safety and Seasonal Risk Management",
       "bloggerPostId": "8597062565911079163"
+    },
+    {
+      "date": "2026-12-21",
+      "postType": "post1_wire_desk",
+      "leadState": "Cross River",
+      "theme": "Infrastructure and Security Divergence",
+      "bloggerPostId": "2098952481930693523"
+    },
+    {
+      "date": "2026-12-21",
+      "postType": "post2_deep_dive",
+      "leadState": "Plateau",
+      "theme": "Digital Governance and the Knowledge Economy",
+      "bloggerPostId": "355837256282188522"
+    },
+    {
+      "date": "2026-12-21",
+      "postType": "post3_intel_memo",
+      "leadState": "Adamawa",
+      "theme": "Humanitarian and Tactical Risk Monitoring",
+      "bloggerPostId": "1100446746342429031"
     }
   ]
 }
