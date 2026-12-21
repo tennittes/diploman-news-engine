@@ -1,12 +1,11 @@
-import base64
 import datetime as dt
-import io
+import html
 import json
 import os
 from pathlib import Path
 import textwrap
 import time
-from PIL import Image, ImageDraw, ImageFont
+import cairosvg
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,10 +22,11 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
 
 DESK_STYLE = {
-    "post1_wire_desk": ("WIRE DESK", "#B91C1C"),      # Crimson
-    "post2_deep_dive": ("DEEP DIVE", "#1D4ED8"),      # Royal Blue
-    "post3_intel_memo": ("INTEL MEMO", "#0F766E"),    # Teal
+    "post1_wire_desk": ("WIRE DESK", "#B91C1C", "#7F1D1D"),     # Crimson
+    "post2_deep_dive": ("DEEP DIVE", "#1D4ED8", "#1E3A8A"),     # Royal Blue
+    "post3_intel_memo": ("INTEL MEMO", "#0F766E", "#134E4A"),   # Teal
 }
+REPO_RAW_BASE = "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main"
 
 
 def load_json(path: Path):
@@ -37,38 +37,48 @@ def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def generate_banner_data_uri(post_key: str, title: str, date_str: str) -> str:
-    label, accent = DESK_STYLE.get(post_key, ("DIPLOMAN TIMES", "#1E293B"))
-    w, h = 1200, 630
-    img = Image.new("RGB", (w, h), "#0F172A")
-    draw = ImageDraw.Draw(img)
+def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str) -> str:
+    label, accent, accent_dark = DESK_STYLE.get(
+        post_key, ("DIPLOMAN TIMES", "#334155", "#1E293B")
+    )
+    out_dir = ROOT / "assets" / "generated"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"{date_slug}-{post_key}.png"
+    out_path = out_dir / filename
 
-    # Left accent bar & top badge
-    draw.rectangle([0, 0, 24, h], fill=accent)
-    draw.rectangle([64, 64, 340, 122], fill=accent)
+    lines = textwrap.wrap(title, width=32)[:3]
+    tspans = "".join(
+        f'<tspan x="64" dy="{0 if i == 0 else 66}">{html.escape(line)}</tspan>'
+        for i, line in enumerate(lines)
+    )
 
-    try:
-        font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 54)
-        font_meta = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
-    except OSError:
-        font_badge = font_title = font_meta = ImageFont.load_default()
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{accent}"/>
+      <stop offset="100%" stop-color="{accent_dark}"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="20" height="630" fill="url(#bar)"/>
+  <rect x="64" y="64" width="230" height="52" rx="6" fill="{accent}"/>
+  <text x="179" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
+  <text x="64" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="bold" fill="#F8FAFC">{tspans}</text>
+  <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
+  <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
+</svg>"""
 
-    draw.text((84, 78), label, fill="#FFFFFF", font=font_badge)
-
-    wrapped = textwrap.wrap(title, width=30)[:4]
-    y = 175
-    for line in wrapped:
-        draw.text((64, y), line, fill="#F8FAFC", font=font_title)
-        y += 70
-
-    draw.line([(64, 520), (1136, 520)], fill="#334155", width=2)
-    draw.text((64, 545), f"DIPLOMAN TIMES  |  {date_str}", fill="#94A3B8", font=font_meta)
-
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=88)
-    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-    return f"data:image/jpeg;base64,{b64}"
+    cairosvg.svg2png(
+        bytestring=svg.encode("utf-8"),
+        write_to=str(out_path),
+        output_width=1200,
+        output_height=630,
+    )
+    return f"{REPO_RAW_BASE}/assets/generated/{filename}"
 
 
 def get_blogger_access_token() -> str:
@@ -123,13 +133,17 @@ def call_gemini(prompt: str) -> dict:
                 resp = requests.post(url, json=payload, timeout=120)
             except requests.exceptions.RequestException as exc:
                 last_error = f"{model_name} -> {type(exc).__name__}: {exc}"
-                print(f"Gemini {model_name} network error/timeout ({type(exc).__name__}), retrying/falling back...")
+                print(
+                    f"Gemini {model_name} network error/timeout ({type(exc).__name__}), retrying/falling back..."
+                )
                 time.sleep(3)
                 continue
 
             if resp.status_code in (404, 429, 500, 502, 503, 504):
                 last_error = f"{model_name} -> {resp.status_code}: {resp.text[:200]}"
-                print(f"Gemini {model_name} returned {resp.status_code}, retrying/falling back...")
+                print(
+                    f"Gemini {model_name} returned {resp.status_code}, retrying/falling back..."
+                )
                 time.sleep(3)
                 continue
             resp.raise_for_status()
@@ -140,7 +154,7 @@ def call_gemini(prompt: str) -> dict:
 
 
 def publish_to_blogger(
-    title: str, html: str, labels: list[str], published_utc: str, access_token: str
+    title: str, html_content: str, labels: list[str], published_utc: str, access_token: str
 ):
     url = f"https://www.googleapis.com/blogger/v3/blogs/{BLOGGER_BLOG_ID}/posts/?isDraft={'true' if IS_DRAFT else 'false'}"
     headers = {
@@ -150,7 +164,7 @@ def publish_to_blogger(
     body = {
         "kind": "blogger#post",
         "title": title,
-        "content": html,
+        "content": html_content,
         "labels": labels,
         "published": published_utc,
     }
@@ -165,6 +179,7 @@ def main():
     day_number = now_utc.day
     iso_week = f"{now_utc.isocalendar().year}-W{now_utc.isocalendar().week:02d}"
     formatted_date = now_utc.strftime("%B %d, %Y")
+    date_slug = now_utc.strftime("%Y-%m-%d")
 
     rules = load_json(CONFIG_DIR / "rotation_rules.json")
     label_cfg = load_json(CONFIG_DIR / "blogger_labels.json")
@@ -198,10 +213,10 @@ def main():
         article = call_gemini(prompt)
         labels = label_cfg[key]["baseLabels"] + [iso_week]
 
-        banner_src = generate_banner_data_uri(key, article["title"], formatted_date)
+        banner_url = generate_banner_png(key, article["title"], formatted_date, date_slug)
         banner_html = (
             f'<div style="margin-bottom:20px;">'
-            f'<img src="{banner_src}" alt="{article["title"]}" '
+            f'<img src="{banner_url}" alt="{html.escape(article["title"], quote=True)}" '
             f'style="width:100%;height:auto;border-radius:8px;display:block;" />'
             f'</div>\n'
         )
@@ -224,7 +239,7 @@ def main():
             forbidden.add(article["leadState"])
             history["entries"].append(
                 {
-                    "date": now_utc.strftime("%Y-%m-%d"),
+                    "date": date_slug,
                     "postType": key,
                     "leadState": article["leadState"],
                     "theme": article.get("theme", ""),
