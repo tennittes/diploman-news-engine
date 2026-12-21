@@ -45,21 +45,24 @@ def get_blogger_access_token() -> str:
 
 
 def call_gemini(prompt: str) -> dict:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
     }
-    for attempt in range(3):
-        resp = requests.post(url, json=payload, timeout=90)
-        if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
-            wait = 5 * (attempt + 1)
-            print(f"Gemini returned {resp.status_code}, retrying in {wait}s...")
-            time.sleep(wait)
-            continue
-        resp.raise_for_status()
-        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        return json.loads(raw_text)
+    last_error = None
+    for model_name in dict.fromkeys(FALLBACK_MODELS):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        for attempt in range(2):
+            resp = requests.post(url, json=payload, timeout=90)
+            if resp.status_code in (404, 429, 500, 502, 503, 504):
+                last_error = f"{model_name} -> {resp.status_code}: {resp.text[:200]}"
+                print(f"Gemini {model_name} returned {resp.status_code}, retrying/falling back...")
+                time.sleep(5)
+                continue
+            resp.raise_for_status()
+            raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            return json.loads(raw_text)
+    raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
 
 
 def publish_to_blogger(
