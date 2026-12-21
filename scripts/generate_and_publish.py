@@ -139,6 +139,7 @@ def main():
         if entry.get("leadState")
     }
 
+    fb_teasers = []
     post_keys = ["post1_wire_desk", "post2_deep_dive", "post3_intel_memo"]
     for key in post_keys:
         template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
@@ -167,6 +168,15 @@ def main():
             article["title"], final_html, labels, published_utc, access_token
         )
 
+        teaser = (article.get("fb_teaser") or "").strip()
+        post_url = result.get("url", "")
+        if teaser:
+            fb_teasers.append(
+                f"=== {key.upper()} | {article['title']} ===\n"
+                f"{teaser}\n\n"
+                f"Link (paste in first comment): {post_url}\n"
+            )
+
         if article.get("leadState"):
             forbidden.add(article["leadState"])
             history["entries"].append(
@@ -182,6 +192,14 @@ def main():
 
     history["entries"] = history["entries"][-21:]
     save_json(DATA_DIR / "history.json", history)
+
+    if fb_teasers:
+        teaser_path = DATA_DIR / "latest_fb_teasers.txt"
+        teaser_path.write_text(
+            f"SOCIO MEMO FACEBOOK TEASERS — {formatted_date}\n\n" + "\n".join(fb_teasers),
+            encoding="utf-8",
+        )
+        print(f"Saved {len(fb_teasers)} Facebook teaser(s) to {teaser_path}")
 
 
 if __name__ == "__main__":
