@@ -220,6 +220,13 @@ def main():
             f'style="width:100%;height:auto;border-radius:8px;display:block;" />'
             f'</div>\n'
         )
+        body_html = article["html"]
+        if "<!--more-->" not in body_html:
+            if "</p>" in body_html:
+                body_html = body_html.replace("</p>", "</p>\n<!--more-->\n", 1)
+            else:
+                body_html = "<!--more-->\n" + body_html
+        final_html = banner_html + body_html
         final_html = banner_html + article["html"]
 
         result = publish_to_blogger(
