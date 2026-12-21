@@ -16,6 +16,7 @@ GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
 GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"]
 GOOGLE_REFRESH_TOKEN = os.environ["GOOGLE_REFRESH_TOKEN"]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+FALLBACK_MODELS = [MODEL, "gemini-3.8-flash", "gemini-3.0-flash"]
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
 
 
