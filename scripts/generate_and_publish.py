@@ -45,26 +45,45 @@ def get_blogger_access_token() -> str:
     return resp.json()["access_token"]
 
 
+def list_available_models() -> list[str]:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    resp = requests.get(url, timeout=30)
+    resp.raise_for_status()
+    models = []
+    for m in resp.json().get("models", []):
+        if "generateContent" in m.get("supportedGenerationMethods", []):
+            name = m["name"].replace("models/", "")
+            # Prioritize Flash models so runs stay fast and within free-tier quotas
+            if "flash" in name or "pro" in name:
+                models.append(name)
+    return models
+
+
 def call_gemini(prompt: str) -> dict:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
     }
+    try:
+        candidates = [MODEL] + list_available_models()
+    except Exception:
+        candidates = [MODEL, "gemini-2.5-flash", "gemini-2.0-flash"]
+
     last_error = None
-    for model_name in dict.fromkeys(FALLBACK_MODELS):
+    for model_name in dict.fromkeys(candidates):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
         for attempt in range(2):
             resp = requests.post(url, json=payload, timeout=90)
             if resp.status_code in (404, 429, 500, 502, 503, 504):
                 last_error = f"{model_name} -> {resp.status_code}: {resp.text[:200]}"
                 print(f"Gemini {model_name} returned {resp.status_code}, retrying/falling back...")
-                time.sleep(5)
+                time.sleep(3)
                 continue
             resp.raise_for_status()
             raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            print(f"Success using model: {model_name}")
             return json.loads(raw_text)
     raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
-
 
 def publish_to_blogger(
     title: str, html: str, labels: list[str], published_utc: str, access_token: str
