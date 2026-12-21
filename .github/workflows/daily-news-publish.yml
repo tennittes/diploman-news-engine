@@ -30,10 +30,10 @@ jobs:
           BLOGGER_IS_DRAFT: "true"
         run: python scripts/generate_and_publish.py
 
-      - name: Save Rotation History
+      - name: Save Rotation History & FB Teasers
         run: |
           git config user.name "diploman-news-bot"
           git config user.email "bot@diplomantimes.com"
-          git add data/history.json
-          git diff --cached --quiet || git commit -m "chore: update news rotation history [skip ci]"
+          git add data/history.json data/latest_fb_teasers.txt
+          git diff --cached --quiet || git commit -m "chore: update news rotation history & fb teasers [skip ci]"
           git push
