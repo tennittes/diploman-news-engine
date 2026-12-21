@@ -1,0 +1,23 @@
+{
+  "rotationModulo": 3,
+  "ledeStyles": {
+    "0": {
+      "name": "contrast",
+      "instruction": "Open with the sharpest contrast between two jurisdictions in today's batch (e.g., an active risk surge in one state versus major capital delivery in another)."
+    },
+    "1": {
+      "name": "striking_number",
+      "instruction": "Open with a single concrete, verifiable figure from today's batch (e.g., naira appropriation, years without power, kilometres commissioned, or beneficiaries reached)."
+    },
+    "2": {
+      "name": "corridor_trend",
+      "instruction": "Open with a regional or corridor-level pattern spanning at least two states before zooming into specific executives."
+    }
+  },
+  "constraints": {
+    "noRepeatLeadAcrossPosts": true,
+    "avoidRecentLeadStatesDays": 3,
+    "decoupleRawScoresFromProse": true,
+    "timestampTimezone": "UTC"
+  }
+}
