@@ -1,0 +1,112 @@
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_DIR = ROOT / "config"
+PROMPTS_DIR = ROOT / "prompts"
+DATA_DIR = ROOT / "data"
+
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+BLOGGER_BLOG_ID = os.environ["BLOGGER_BLOG_ID"]
+BLOGGER_ACCESS_TOKEN = os.environ["BLOGGER_ACCESS_TOKEN"]
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
+
+
+def load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path: Path, data):
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def call_gemini(prompt: str) -> dict:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
+    }
+    resp = requests.post(url, json=payload, timeout=90)
+    resp.raise_for_status()
+    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+    return json.loads(raw_text)
+
+
+def publish_to_blogger(title: str, html: str, labels: list[str], published_utc: str):
+    url = f"https://www.googleapis.com/blogger/v3/blogs/{BLOGGER_BLOG_ID}/posts/?isDraft={'true' if IS_DRAFT else 'false'}"
+    headers = {
+        "Authorization": f"Bearer {BLOGGER_ACCESS_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    body = {
+        "kind": "blogger#post",
+        "title": title,
+        "content": html,
+        "labels": labels,
+        "published": published_utc,
+    }
+    resp = requests.post(url, headers=headers, json=body, timeout=30)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def main():
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    published_utc = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    day_number = now_utc.day
+    iso_week = f"{now_utc.isocalendar().year}-W{now_utc.isocalendar().week:02d}"
+    formatted_date = now_utc.strftime("%B %d, %Y")
+
+    rules = load_json(CONFIG_DIR / "rotation_rules.json")
+    label_cfg = load_json(CONFIG_DIR / "blogger_labels.json")
+    history = load_json(DATA_DIR / "history.json")
+    payload_path = DATA_DIR / "latest_payload.json"
+    data_payload = payload_path.read_text(encoding="utf-8")
+
+    style_key = str(day_number % rules["rotationModulo"])
+    lede_instruction = rules["ledeStyles"][style_key]["instruction"]
+
+    recent_days = rules["constraints"]["avoidRecentLeadStatesDays"]
+    forbidden = {
+        entry["leadState"]
+        for entry in history["entries"][-(recent_days * 3) :]
+        if entry.get("leadState")
+    }
+
+    post_keys = ["post1_wire_desk", "post2_deep_dive", "post3_intel_memo"]
+    for key in post_keys:
+        template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
+        prompt = (
+            template.replace("{{FORMATTED_DATE}}", formatted_date)
+            .replace("{{ISO_WEEK}}", iso_week)
+            .replace("{{LEDE_STYLE_INSTRUCTION}}", lede_instruction)
+            .replace("{{FORBIDDEN_STATES}}", ", ".join(sorted(forbidden)) or "None")
+            .replace("{{DATA_PAYLOAD}}", data_payload)
+        )
+        article = call_gemini(prompt)
+        labels = label_cfg[key]["baseLabels"] + [iso_week]
+        result = publish_to_blogger(article["title"], article["html"], labels, published_utc)
+
+        if article.get("leadState"):
+            forbidden.add(article["leadState"])
+            history["entries"].append(
+                {
+                    "date": now_utc.strftime("%Y-%m-%d"),
+                    "postType": key,
+                    "leadState": article["leadState"],
+                    "theme": article.get("theme", ""),
+                    "bloggerPostId": result.get("id"),
+                }
+            )
+        print(f"Published ({'DRAFT' if IS_DRAFT else 'LIVE'}) {key}: {article['title']}")
+
+    history["entries"] = history["entries"][-21:]
+    save_json(DATA_DIR / "history.json", history)
+
+
+if __name__ == "__main__":
+    main()
