@@ -15,14 +15,15 @@ Structure:
    - Start with a sharp headline line followed by a blank line.
    - Include a tight opening lede summarizing the day's biggest shift (no PSI/SIS score dump in the first sentence).
    - Cover the Top 3 Stories in full, readable short paragraphs focusing on stakes, execution, and public impact.
-   - Add a compact "Other Active States" section with concise bullet-style lines (`- State: ...`) for the remaining active states.
+   - Add a compact "Other Active States" section using ultra-tight one-line briefs (8–12 words max per line, no filler words):
+     State: [Concrete action + key figure or outcome]
    - End with a clean, self-contained closing takeaway (no redirect CTA).
-7. LinkedIn Post (`linkedin_post`): Write a distinct, executive-ready briefing for LinkedIn (plain text only—no HTML tags, no markdown symbols, no external links).
-   - Lead with a crisp analytical hook framing the day's subnational governance or policy trend.
-   - Keep paragraphs short and scannable (1–2 sentences each).
-   - Highlight the Top 3 developments as structured key takeaways focusing on institutional execution, accountability, and public-sector implications.
-   - Optionally include a brief note on the remaining active states.
-   - Close with a restrained, thought-provoking question or takeaway (no hard sell) and 3–5 relevant hashtags at the very bottom.
+7. LinkedIn Post (`linkedin_post`): Write an analytical, executive-ready briefing for LinkedIn (plain text only—no HTML tags, no markdown symbols, no external links).
+   - Open with a sharp 1–2 line thesis or contrast (avoid "Today's news" or recap openers).
+   - Keep paragraphs to 1–2 short sentences for mobile scanning.
+   - Distill the Top 3 developments into 3 crisp lines focused on institutional execution, fiscal trade-offs, or public-sector accountability.
+   - Add a compact "Elsewhere" digest line grouping 3–5 notable state moves (max 1 line total or ultra-short `State: Action` lines).
+   - Close with one specific, thoughtful question for policy and governance readers, followed by 3–5 relevant hashtags at the very bottom.
 8. Output ONLY valid JSON:
 {"title": "...", "leadState": "...", "theme": "...", "html": "...", "fb_article": "...", "linkedin_post": "..."}
 
