@@ -16,13 +16,12 @@ Structure:
 4. Facebook Standalone Article (`fb_article`): Write a complete, self-contained security and risk briefing for Facebook (plain text only—no HTML tags, no markdown symbols, no external links, and NO teaser/call-to-action phrases like "read the full report on Diploman Times" or "link in bio").
    - Start with the direct news headline followed by a blank line.
    - Include a strong 2–3 sentence opening lead summarizing the day's overall security, hazard, and humanitarian picture across Nigeria.
-   - Cover each active state with a plain-text heading line (e.g., `Adamawa: Food Insecurity Deepens`) followed by a crisp 2–4 sentence paragraph covering what happened, the stakes, and practical guidance for residents or travelers.
-   - Close with a clean, self-contained summary line (no redirect CTA).
-5. LinkedIn Post (`linkedin_post`): Write a distinct, executive-ready risk briefing for LinkedIn (plain text only—no HTML tags, no markdown symbols, no external links).
-   - Open with a concise analytical lead on the day's risk, infrastructure, or humanitarian pattern across Nigeria.
-   - Keep paragraphs short and scannable (1–2 sentences each).
-   - Summarize the top active state developments as clean bullet-style takeaways focusing on resilience, public safety, and operational awareness for organizations, travelers, and residents.
-   - Close with a restrained note on what to monitor next and 3–5 relevant hashtags at the very bottom.
+   - Cover each active state with a plain-text heading line (e.g., `Adamawa: Food Insecurity Deepens`) followed by a crisp 2–3 sentence paragraph covering what happened, the stakes, and practical guidance for residents or travelers.
+   - Close with a single, grounded summary line (no redirect CTA).
+5. LinkedIn Post (`linkedin_post`): Write a calm, executive risk briefing for LinkedIn (plain text only—no HTML tags, no markdown symbols, no external links).
+   - Open with a concise 1–2 sentence pattern-level takeaway on operational risk, public safety, or humanitarian pressure across Nigeria (no alarmist language).
+   - List the top active developments as ultra-tight lines (`State: Event — Practical implication for residents/operations`).
+   - End with a 1-sentence note on what decision-makers should watch next, followed by 3–5 relevant hashtags at the very bottom.
 6. Output ONLY valid JSON:
 {"title": "...", "leadState": "...", "theme": "...", "html": "...", "fb_article": "...", "linkedin_post": "..."}
 
