@@ -199,7 +199,8 @@ def main():
         if entry.get("leadState")
     }
 
-    fb_teasers = []
+    fb_articles = []
+    linkedin_posts = []
     post_keys = ["post1_wire_desk", "post2_deep_dive", "post3_intel_memo"]
     for key in post_keys:
         template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
@@ -227,19 +228,23 @@ def main():
             else:
                 body_html = "<!--more-->\n" + body_html
         final_html = banner_html + body_html
-        final_html = banner_html + article["html"]
 
         result = publish_to_blogger(
             article["title"], final_html, labels, published_utc, access_token
         )
 
-        teaser = (article.get("fb_teaser") or "").strip()
-        post_url = result.get("url", "")
-        if teaser:
-            fb_teasers.append(
+        fb_article = (article.get("fb_article") or "").strip()
+        if fb_article:
+            fb_articles.append(
                 f"=== {key.upper()} | {article['title']} ===\n"
-                f"{teaser}\n\n"
-                f"Link (paste in first comment): {post_url}\n"
+                f"{fb_article}\n"
+            )
+
+        linkedin_post = (article.get("linkedin_post") or "").strip()
+        if linkedin_post:
+            linkedin_posts.append(
+                f"=== {key.upper()} | {article['title']} ===\n"
+                f"{linkedin_post}\n"
             )
 
         if article.get("leadState"):
@@ -258,13 +263,23 @@ def main():
     history["entries"] = history["entries"][-21:]
     save_json(DATA_DIR / "history.json", history)
 
-    if fb_teasers:
-        teaser_path = DATA_DIR / "latest_fb_teasers.txt"
-        teaser_path.write_text(
-            f"SOCIO MEMO FACEBOOK TEASERS — {formatted_date}\n\n" + "\n".join(fb_teasers),
+    if fb_articles:
+        fb_path = DATA_DIR / "latest_fb_articles.txt"
+        fb_path.write_text(
+            f"DIPLOMAN TIMES / SOCIO MEMO — FACEBOOK STANDALONE ARTICLES — {formatted_date}\n\n"
+            + "\n".join(fb_articles),
             encoding="utf-8",
         )
-        print(f"Saved {len(fb_teasers)} Facebook teaser(s) to {teaser_path}")
+        print(f"Saved {len(fb_articles)} Facebook article(s) to {fb_path}")
+
+    if linkedin_posts:
+        li_path = DATA_DIR / "latest_linkedin_posts.txt"
+        li_path.write_text(
+            f"DIPLOMAN TIMES — LINKEDIN POSTS — {formatted_date}\n\n"
+            + "\n".join(linkedin_posts),
+            encoding="utf-8",
+        )
+        print(f"Saved {len(linkedin_posts)} LinkedIn post(s) to {li_path}")
 
 
 if __name__ == "__main__":
