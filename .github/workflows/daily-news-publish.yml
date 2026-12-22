@@ -30,11 +30,12 @@ jobs:
           BLOGGER_IS_DRAFT: "true"
         run: python scripts/generate_and_publish.py
 
-      - name: Save Rotation History, FB Teasers & Assets
+      - name: Save Rotation History, FB Articles, LinkedIn Posts & Assets
         run: |
           git config user.name "diploman-news-bot"
           git config user.email "bot@diplomantimes.com"
-          git add data/history.json data/latest_fb_teasers.txt
+          git rm --ignore-unmatch data/latest_fb_teasers.txt
+          git add data/history.json data/latest_fb_articles.txt data/latest_linkedin_posts.txt
           [ -d assets/generated ] && git add assets/generated/ || true
-          git diff --cached --quiet || git commit -m "chore: update news rotation history, fb teasers & assets [skip ci]"
+          git diff --cached --quiet || git commit -m "chore: update news rotation history, fb articles, linkedin posts & assets [skip ci]"
           git push
