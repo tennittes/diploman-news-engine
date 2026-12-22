@@ -104,6 +104,27 @@
       "leadState": "Borno",
       "theme": "Community Welfare and Infrastructure Expansion",
       "bloggerPostId": "8304605421526384459"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post1_wire_desk",
+      "leadState": "Anambra",
+      "theme": "Fiscal Planning and Infrastructure Delivery",
+      "bloggerPostId": "3482634325061137611"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post2_deep_dive",
+      "leadState": "Nasarawa",
+      "theme": "Institutional Readiness and Asset Governance",
+      "bloggerPostId": "7042332895354589428"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post3_intel_memo",
+      "leadState": "Plateau",
+      "theme": "Institutional Health and Fiscal Readiness",
+      "bloggerPostId": "4656053300539184534"
     }
   ]
 }
