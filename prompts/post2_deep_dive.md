@@ -13,12 +13,12 @@ Structure:
 6. Facebook Standalone Article (`fb_article`): Write a complete, self-contained feature for Facebook (plain text only—no HTML tags, no markdown symbols, no external links, and NO teaser/call-to-action phrases like "read the full deep dive on Diploman Times" or "link in bio").
    - Start with the magazine-style headline followed by a blank line.
    - Open with the single concrete scene, office, or project from a non-forbidden state (no inline PSI/SIS score dump).
-   - Develop the comparative analysis across 2–4 states in readable short paragraphs, highlighting trade-offs in execution, financing, or delivery.
+   - Develop the comparative analysis across 2–4 states in crisp, readable paragraphs focusing on execution trade-offs.
    - Close with a self-contained takeaway on what the pattern signals for 2027.
-7. LinkedIn Post (`linkedin_post`): Write a distinct, executive-ready policy memo for LinkedIn (plain text only—no HTML tags, no markdown symbols, no external links).
-   - Open with a sharp contrast or thesis statement on subnational execution mechanics.
-   - Use short, scannable paragraphs and concise comparative bullets for the 2–4 states examined.
-   - End with a grounded reflection on institutional capacity for 2027 and 3–5 relevant hashtags at the very bottom.
+7. LinkedIn Post (`linkedin_post`): Write a crisp, opinionated-yet-grounded policy memo for LinkedIn (plain text only—no HTML tags, no markdown symbols, no external links).
+   - Lead with a bold 1–2 line observation contrasting policy ambition vs. execution reality.
+   - Use short, scannable lines comparing how the 2–4 states are executing differently (`State: Mechanism — Key trade-off`).
+   - End with one sharp takeaway on 2027 institutional capacity, one grounded question for practitioners, and 3–5 relevant hashtags at the very bottom.
 8. Output ONLY valid JSON:
 {"title": "...", "leadState": "...", "theme": "...", "html": "...", "fb_article": "...", "linkedin_post": "..."}
 
