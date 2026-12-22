@@ -3,27 +3,6 @@
     {
       "date": "2026-12-21",
       "postType": "post1_wire_desk",
-      "leadState": "Abia",
-      "theme": "Infrastructure Expansion vs. Humanitarian Risk",
-      "bloggerPostId": "3878659411261675931"
-    },
-    {
-      "date": "2026-12-21",
-      "postType": "post2_deep_dive",
-      "leadState": "Enugu",
-      "theme": "Infrastructure Commissioning, Digital Governance, and Institutional Service Delivery",
-      "bloggerPostId": "6837781285960452872"
-    },
-    {
-      "date": "2026-12-21",
-      "postType": "post3_intel_memo",
-      "leadState": "Lagos",
-      "theme": "Industrial Safety and Seasonal Risk Management",
-      "bloggerPostId": "8597062565911079163"
-    },
-    {
-      "date": "2026-12-21",
-      "postType": "post1_wire_desk",
       "leadState": "Cross River",
       "theme": "Infrastructure and Security Divergence",
       "bloggerPostId": "2098952481930693523"
@@ -146,6 +125,27 @@
       "leadState": "Osun",
       "theme": "Security Response & Institutional Strengthening",
       "bloggerPostId": "7255731465042495543"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post1_wire_desk",
+      "leadState": "Kaduna",
+      "theme": "2027 Fiscal Consolidation and Infrastructure Delivery",
+      "bloggerPostId": "5749754610719948261"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post2_deep_dive",
+      "leadState": "Akwa Ibom",
+      "theme": "Institutionalizing the Delivery Chain",
+      "bloggerPostId": "801069408521551726"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post3_intel_memo",
+      "leadState": "Jigawa",
+      "theme": "Institutional Strengthening and Fiscal Consolidation",
+      "bloggerPostId": "796208998907778800"
     }
   ]
 }
