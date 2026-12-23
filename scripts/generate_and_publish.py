@@ -29,37 +29,26 @@ DESK_STYLE = {
 }
 REPO_RAW_BASE = "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main"
 
+NIGERIAN_JURISDICTIONS = (
+    "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue",
+    "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu",
+    "FCT", "Federal Capital Territory", "Abuja", "Gombe", "Imo", "Jigawa",
+    "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos",
+    "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau",
+    "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
+)
+
 RISK_KEYWORDS = (
-    "security",
-    "kidnap",
-    "abduct",
-    "bandit",
-    "insurg",
-    "attack",
-    "clash",
-    "fire",
-    "flood",
-    "collapse",
-    "accident",
-    "crash",
-    "rescue",
-    "casualt",
-    "fatal",
-    "displac",
-    "humanitarian",
-    "food crisis",
-    "famine",
-    "outbreak",
-    "epidemic",
-    "cholera",
-    "screening",
-    "emergency",
-    "hazard",
-    "curfew",
-    "protest",
-    "unrest",
-    "evacuat",
-    "alert",
+    "security", "kidnap", "abduct", "bandit", "insurg", "attack", "clash",
+    "fire", "flood", "collapse", "accident", "crash", "rescue", "casualt",
+    "fatal", "displac", "humanitarian", "food crisis", "famine", "outbreak",
+    "epidemic", "cholera", "screening", "emergency", "hazard", "curfew",
+    "protest", "unrest", "evacuat", "alert", "migrant", "influx",
+)
+
+FISCAL_LEAK_TERMS = (
+    "appropriation", "budget", "trillion", "capital expenditure",
+    "fiscal", "commissioning", "inauguration", "handover",
 )
 
 DESK_GUARDRAILS = {
@@ -75,7 +64,8 @@ DESK_GUARDRAILS = {
     "post3_intel_memo": (
         "LANE LOCK (RISK & HUMANITARIAN DESK): Cover ONLY physical security, hazards, emergencies, "
         "public health, or humanitarian conditions. Do NOT cover budgets, appropriations, fiscal "
-        "cycles, or state-by-state <h3> roll calls; group by corridor or risk theme in prose."
+        "cycles, routine facility handovers, or state-by-state <h3> roll calls; group by corridor "
+        "or risk theme in prose."
     ),
 }
 
@@ -93,31 +83,71 @@ def has_risk_signals(payload_text: str) -> bool:
     return any(re.search(rf"\b{re.escape(kw)}", lowered) for kw in RISK_KEYWORDS)
 
 
-def compute_banner_layout(title: str) -> tuple[int, int, int, list[str], int]:
+def normalize_jurisdiction(name: str) -> str:
+    if name in ("FCT", "Federal Capital Territory", "Abuja"):
+        return "FCT Abuja"
+    return name
+
+
+def extract_states(text: str) -> set[str]:
+    found = set()
+    for jur in NIGERIAN_JURISDICTIONS:
+        if re.search(rf"\b{re.escape(jur)}\b", text or ""):
+            found.add(normalize_jurisdiction(jur))
+    return found
+
+
+def check_desk_leakage(post_key: str, article: dict, claimed_states: set[str]) -> list[str]:
+    issues = []
+    combined_text = f"{article.get('title', '')} {article.get('html', '')} {article.get('fb_article', '')}"
+    mentioned = extract_states(combined_text)
+    overlap = sorted(mentioned & claimed_states)
+
+    if post_key in ("post1_wire_desk", "post2_deep_dive") and overlap:
+        issues.append(f"state overlap with prior desk(s): {', '.join(overlap)}")
+
+    if post_key == "post3_intel_memo":
+        lowered = combined_text.lower()
+        fiscal_hits = [t for t in FISCAL_LEAK_TERMS if re.search(rf"\b{re.escape(t)}\b", lowered)]
+        if fiscal_hits:
+            issues.append(f"fiscal/governance leakage in Intel Memo: {', '.join(fiscal_hits)}")
+        if overlap:
+            issues.append(f"state overlap with prior desk(s): {', '.join(overlap)}")
+
+    return issues
+
+
+def compute_square_safe_layout(title: str) -> tuple[int, int, int, list[str]]:
+    """
+    Fits headline text inside the centered 630x630 square safe zone of a 1200x630 banner
+    (safe X: 312..888, width ~576px; safe Y: ~152..486).
+    """
     clean_title = " ".join((title or "").split())
     tlen = len(clean_title)
-    if tlen <= 60:
-        font_size, wrap_w, line_gap = 54, 28, 68
-    elif tlen <= 95:
-        font_size, wrap_w, line_gap = 46, 35, 58
-    elif tlen <= 130:
-        font_size, wrap_w, line_gap = 39, 42, 50
+    if tlen <= 52:
+        font_size, wrap_w, line_gap = 44, 24, 54
+    elif tlen <= 82:
+        font_size, wrap_w, line_gap = 38, 28, 47
+    elif tlen <= 115:
+        font_size, wrap_w, line_gap = 33, 32, 41
     else:
-        font_size, wrap_w, line_gap = 33, 50, 42
+        font_size, wrap_w, line_gap = 29, 36, 36
 
     lines = textwrap.wrap(clean_title, width=wrap_w) or [clean_title]
-    # If a very long headline would collide with the footer divider (y=510), step down once more.
-    max_block_h = 315
-    while len(lines) * line_gap > max_block_h and font_size > 26:
-        font_size -= 3
-        line_gap = max(34, int(round(font_size * 1.26)))
-        wrap_w = min(64, int(wrap_w * 1.12))
+    max_block_h = 310
+    while len(lines) * line_gap > max_block_h and font_size > 23:
+        font_size -= 2
+        line_gap = max(28, int(round(font_size * 1.24)))
+        wrap_w = min(44, wrap_w + 3)
         lines = textwrap.wrap(clean_title, width=wrap_w) or [clean_title]
 
     block_h = len(lines) * line_gap
-    center_y = 314
-    start_y = max(176, min(490 - block_h, int(round(center_y - block_h / 2 + font_size * 0.35))))
-    return font_size, line_gap, start_y, lines, block_h
+    # Center vertically inside the 630px square while staying below badge (y<=144) and above divider (y=510).
+    safe_top = 154
+    safe_bottom = 492
+    centered_y = int(round(315 - block_h / 2 + font_size * 0.32))
+    start_y = max(safe_top, min(safe_bottom - block_h, centered_y))
+    return font_size, line_gap, start_y, lines
 
 
 def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str) -> str:
@@ -129,12 +159,13 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     filename = f"{date_slug}-{post_key}.png"
     out_path = out_dir / filename
 
-    font_size, line_gap, start_y, lines, _ = compute_banner_layout(title)
+    font_size, line_gap, start_y, lines = compute_square_safe_layout(title)
     tspans = "".join(
-        f'<tspan x="64" dy="{0 if i == 0 else line_gap}">{html.escape(line)}</tspan>'
+        f'<tspan x="312" dy="{0 if i == 0 else line_gap}">{html.escape(line)}</tspan>'
         for i, line in enumerate(lines)
     )
 
+    # Square-safe crop guide: x=285..915 (width 630). Badge sits at top of the square safe zone.
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -148,11 +179,11 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="20" height="630" fill="url(#bar)"/>
-  <rect x="64" y="64" width="230" height="52" rx="6" fill="{accent}"/>
-  <text x="179" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
-  <text x="64" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
-  <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
-  <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
+  <rect x="312" y="56" width="218" height="46" rx="6" fill="{accent}"/>
+  <text x="421" y="87" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
+  <text x="312" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
+  <line x1="285" y1="514" x2="915" y2="514" stroke="#334155" stroke-width="2"/>
+  <text x="600" y="558" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
 </svg>"""
 
     cairosvg.svg2png(
@@ -286,6 +317,7 @@ def main():
     fb_articles = []
     linkedin_posts = []
     used_angles = []
+    claimed_states = set()
     post_keys = ["post1_wire_desk", "post2_deep_dive", "post3_intel_memo"]
 
     for key in post_keys:
@@ -294,12 +326,14 @@ def main():
             continue
 
         template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
+        excluded_list = ", ".join(sorted(claimed_states)) or "None"
         anti_overlap = (
             f"{DESK_GUARDRAILS.get(key, '')}\n"
-            f"Prior desks today already covered: {', '.join(used_angles) or 'None'}. "
+            f"Prior desks today already covered: {', '.join(used_angles) or 'None'}.\n"
+            f"EXCLUDED_STATES (already used by prior desks today—do NOT cite or feature): {excluded_list}.\n"
             "Do NOT reuse their lead framing, headlines, or state-by-state lists."
         )
-        prompt = (
+        base_prompt = (
             template.replace("{{FORMATTED_DATE}}", formatted_date)
             .replace("{{ISO_WEEK}}", iso_week)
             .replace("{{LEDE_STYLE_INSTRUCTION}}", lede_instruction)
@@ -307,7 +341,19 @@ def main():
             .replace("{{DATA_PAYLOAD}}", data_payload)
             + f"\n\n{anti_overlap}"
         )
-        article = call_gemini(prompt)
+
+        article = call_gemini(base_prompt)
+        issues = check_desk_leakage(key, article, claimed_states)
+        if issues:
+            print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
+            retry_prompt = (
+                base_prompt
+                + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
+                + "; ".join(issues)
+                + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
+            )
+            article = call_gemini(retry_prompt)
+
         labels = label_cfg[key]["baseLabels"] + [iso_week]
 
         banner_url = generate_banner_png(key, article["title"], formatted_date, date_slug)
@@ -328,6 +374,13 @@ def main():
         result = publish_to_blogger(
             article["title"], final_html, labels, published_utc, access_token
         )
+
+        desk_states = extract_states(
+            f"{article.get('title', '')} {article.get('html', '')}"
+        )
+        if article.get("leadState"):
+            desk_states.add(normalize_jurisdiction(article["leadState"]))
+        claimed_states.update(desk_states)
 
         used_angles.append(f"{key} ({article.get('leadState', 'n/a')}: {article['title']})")
 
