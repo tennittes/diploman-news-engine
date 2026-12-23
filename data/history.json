@@ -3,27 +3,6 @@
     {
       "date": "2026-12-22",
       "postType": "post1_wire_desk",
-      "leadState": "Anambra",
-      "theme": "Fiscal Planning and Infrastructure Delivery",
-      "bloggerPostId": "3482634325061137611"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post2_deep_dive",
-      "leadState": "Nasarawa",
-      "theme": "Institutional Readiness and Asset Governance",
-      "bloggerPostId": "7042332895354589428"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post3_intel_memo",
-      "leadState": "Plateau",
-      "theme": "Institutional Health and Fiscal Readiness",
-      "bloggerPostId": "4656053300539184534"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post1_wire_desk",
       "leadState": "Benue",
       "theme": "2027 Fiscal Consolidation and Infrastructure Delivery",
       "bloggerPostId": "9005124635620463444"
@@ -146,6 +125,27 @@
       "leadState": "Plateau",
       "theme": "Festive Mobility Safety and Energy Corridor Stability",
       "bloggerPostId": "4253686860296177426"
+    },
+    {
+      "date": "2026-12-23",
+      "postType": "post1_wire_desk",
+      "leadState": "Imo State",
+      "theme": "Fiscal Policy and Industrialisation",
+      "bloggerPostId": "4014525408337940380"
+    },
+    {
+      "date": "2026-12-23",
+      "postType": "post2_deep_dive",
+      "leadState": "Adamawa",
+      "theme": "Transition-Year Fiscal Continuity and Project Completion Mechanisms",
+      "bloggerPostId": "4617860932449512505"
+    },
+    {
+      "date": "2026-12-23",
+      "postType": "post3_intel_memo",
+      "leadState": "Zamfara",
+      "theme": "Kinetic Clearance & Festive Safety",
+      "bloggerPostId": "2143987838607586170"
     }
   ]
 }
