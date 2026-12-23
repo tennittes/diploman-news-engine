@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 PROMPTS_DIR = ROOT / "prompts"
 DATA_DIR = ROOT / "data"
+REPOS_DIR = ROOT / "repos"
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 BLOGGER_BLOG_ID = os.environ["BLOGGER_BLOG_ID"]
@@ -23,9 +24,11 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 IS_DRAFT = os.environ.get("BLOGGER_IS_DRAFT", "true").lower() == "true"
 
 DESK_STYLE = {
-    "post1_wire_desk": ("WIRE DESK", "#B91C1C", "#7F1D1D"),     # Crimson
-    "post2_deep_dive": ("DEEP DIVE", "#1D4ED8", "#1E3A8A"),     # Royal Blue
-    "post3_intel_memo": ("INTEL MEMO", "#0F766E", "#134E4A"),   # Teal
+    "post1_wire_desk": ("WIRE DESK", "#B91C1C", "#7F1D1D"),         # Crimson
+    "post2_deep_dive": ("DEEP DIVE", "#1D4ED8", "#1E3A8A"),         # Royal Blue
+    "post3_intel_memo": ("INTEL MEMO", "#0F766E", "#134E4A"),       # Teal
+    "post4_policing_intel": ("POLICING INTEL", "#4338CA", "#312E81"), # Indigo
+    "post5_football_tally": ("FOOTBALL TALLY", "#047857", "#064E3B"), # Emerald
 }
 REPO_RAW_BASE = "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main"
 
@@ -67,6 +70,15 @@ DESK_GUARDRAILS = {
         "cycles, routine facility handovers, or state-by-state <h3> roll calls; group by corridor "
         "or risk theme in prose."
     ),
+    "post4_policing_intel": (
+        "LANE LOCK (POLICING INTEL GATEKEEPER): Cover ONLY law enforcement operations, convictions, "
+        "recoveries, CRU accountability, and preventive police directives from B4. Link to "
+        "policing.diplomantimes.com."
+    ),
+    "post5_football_tally": (
+        "LANE LOCK (FOOTBALL TALLY GATEKEEPER): Cover ONLY the 8-league Half-by-Half DFT vs. STD "
+        "analytics angle and upcoming fixtures. Link to footballtally.diplomantimes.com."
+    ),
 }
 
 
@@ -76,6 +88,135 @@ def load_json(path: Path):
 
 def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def parse_js_or_json_object(raw_text: str) -> dict:
+    """Parses either standard JSON or an ESM `export const ... = { ... };` module."""
+    stripped = raw_text.strip()
+    if stripped.startswith("{"):
+        try:
+            return json.loads(stripped)
+        except json.JSONDecodeError:
+            pass
+    # Extract the first top-level JSON object block from a JS module
+    match = re.search(r"=\s*(\{[\s\S]*\})\s*;\s*(?:export\b|$)", raw_text)
+    if match:
+        return json.loads(match.group(1))
+    # Fallback: brace-balanced scan from first '{'
+    start = raw_text.find("{")
+    if start != -1:
+        depth = 0
+        for i in range(start, len(raw_text)):
+            if raw_text[i] == "{":
+                depth += 1
+            elif raw_text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    return json.loads(raw_text[start : i + 1])
+    raise ValueError("Could not parse JSON object from payload file.")
+
+
+def resolve_monthly_master(repo_dir: Path, now_utc: dt.datetime) -> Path | None:
+    """Finds {mon}{YYYY}/master-data.json, falling back to the latest available month folder."""
+    month_slug = now_utc.strftime("%b%Y").lower()
+    candidate = repo_dir / month_slug / "master-data.json"
+    if candidate.exists():
+        return candidate
+    matches = sorted(repo_dir.glob("*/master-data.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return matches[0] if matches else None
+
+
+def load_governance_payload(now_utc: dt.datetime) -> str:
+    gov_repo = REPOS_DIR / "governance"
+    master_path = resolve_monthly_master(gov_repo, now_utc)
+    if master_path:
+        print(f"Loaded governance payload from: {master_path}")
+        raw = master_path.read_text(encoding="utf-8")
+        try:
+            bundle = parse_js_or_json_object(raw)
+            if "jurisdictions" in bundle:
+                # Keep only active jurisdictions + macro context to stay crisp for Gemini
+                slim = {
+                    k: bundle[k]
+                    for k in ("date", "isoWeek", "displayDate", "formattedDate", "metadata", "reportTitles", "macroAnalysis", "corridorGroups")
+                    if k in bundle
+                }
+                slim["activeJurisdictions"] = [j for j in bundle["jurisdictions"] if j.get("isActive")]
+                return json.dumps(slim, indent=2, ensure_ascii=False)
+        except Exception as exc:
+            print(f"Governance JS/JSON slimming fallback ({exc}); passing raw text.")
+        return raw
+
+    fallback = DATA_DIR / "latest_payload.json"
+    if fallback.exists():
+        print(f"Using local fallback governance payload: {fallback}")
+        return fallback.read_text(encoding="utf-8")
+    raise FileNotFoundError("No governance payload found in repos/governance or data/latest_payload.json.")
+
+
+def load_policing_payload(now_utc: dt.datetime) -> str | None:
+    pol_repo = REPOS_DIR / "policing"
+    master_path = resolve_monthly_master(pol_repo, now_utc)
+    if not master_path:
+        print("Policing Intel payload not found; skipping post4_policing_intel.")
+        return None
+    print(f"Loaded policing intel payload from: {master_path}")
+    data = parse_js_or_json_object(master_path.read_text(encoding="utf-8"))
+    rows = data.get("globalCodeData_B4", [])
+    if not rows:
+        return None
+
+    # Use the latest dayNumber present in the monthly file
+    max_day = max((r.get("dayNumber", 0) for r in rows), default=0)
+    today_rows = [r for r in rows if r.get("dayNumber") == max_day]
+    active_rows = [
+        r for r in today_rows
+        if r.get("iccsCategory") != "No Relevant Category"
+        or r.get("clearanceStatus") != "PROACTIVE_CONTAINMENT"
+    ]
+    if not active_rows:
+        print(f"No active (non-baseline) Policing Intel entries for dayNumber={max_day}; skipping post4_policing_intel.")
+        return None
+
+    active_rows.sort(key=lambda r: r.get("rankingNumber", 999))
+    slim = {
+        "activeMonth": data.get("activeMonth"),
+        "dayNumber": max_day,
+        "displayDate": active_rows[0].get("displayDate"),
+        "activeEntriesCount": len(active_rows),
+        "activeEntries": active_rows,
+    }
+    return json.dumps(slim, indent=2, ensure_ascii=False)
+
+
+def load_football_payload() -> str | None:
+    fb_dir = REPOS_DIR / "football" / "state" / "footballtally"
+    summary_path = fb_dir / "daily_metrics_summary.json"
+    selection_path = fb_dir / "latest_selection.json"
+    if not summary_path.exists() and not selection_path.exists():
+        print("Football Tally payload not found; skipping post5_football_tally.")
+        return None
+
+    payload = {}
+    if selection_path.exists():
+        payload["selection"] = load_json(selection_path)
+    if summary_path.exists():
+        summary = load_json(summary_path)
+        payload["summary"] = {
+            k: summary[k]
+            for k in (
+                "run_date_utc", "effective_data_date", "latest_match_date_utc",
+                "hasNewMatchOutcomes", "isQuietWeekdayRotation", "tracked_league_count",
+                "active_league_code", "active_league_name", "next_fixture_date_utc",
+                "top_primary_entity", "top_primary_score", "top_weak_points_club",
+                "maxWeakPoints", "lowest_weak_points_club", "minWeakPoints",
+                "hasWeakPointsDivergence", "active_league_standings", "leagues",
+            )
+            if k in summary
+        }
+        payload["upcomingFixturesSample"] = (summary.get("next_fixtures") or [])[:6]
+    print(f"Loaded Football Tally payload from: {fb_dir}")
+    return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
 def has_risk_signals(payload_text: str) -> bool:
@@ -149,6 +290,9 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
         for i, line in enumerate(lines)
     )
 
+    badge_w = max(230, len(label) * 19 + 48)
+    badge_cx = 64 + badge_w / 2
+
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -162,8 +306,8 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="20" height="630" fill="url(#bar)"/>
-  <rect x="64" y="64" width="230" height="52" rx="6" fill="{accent}"/>
-  <text x="179" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
+  <rect x="64" y="64" width="{badge_w}" height="52" rx="6" fill="{accent}"/>
+  <text x="{badge_cx}" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
   <text x="64" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
   <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
   <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
@@ -281,8 +425,10 @@ def main():
     rules = load_json(CONFIG_DIR / "rotation_rules.json")
     label_cfg = load_json(CONFIG_DIR / "blogger_labels.json")
     history = load_json(DATA_DIR / "history.json")
-    payload_path = DATA_DIR / "latest_payload.json"
-    data_payload = payload_path.read_text(encoding="utf-8")
+
+    governance_payload = load_governance_payload(now_utc)
+    policing_payload = load_policing_payload(now_utc)
+    football_payload = load_football_payload()
 
     access_token = get_blogger_access_token()
 
@@ -296,46 +442,58 @@ def main():
         if entry.get("leadState")
     }
 
-    risk_present = has_risk_signals(data_payload)
+    risk_present = has_risk_signals(governance_payload)
     fb_articles = []
     linkedin_posts = []
     used_angles = []
     claimed_states = set()
-    post_keys = ["post1_wire_desk", "post2_deep_dive", "post3_intel_memo"]
 
-    for key in post_keys:
-        if key == "post3_intel_memo" and not risk_present:
-            print("Skipping post3_intel_memo: no security/hazard/humanitarian signals in payload.")
+    desk_jobs = [
+        ("post1_wire_desk", governance_payload),
+        ("post2_deep_dive", governance_payload),
+        ("post3_intel_memo", governance_payload if risk_present else None),
+        ("post4_policing_intel", policing_payload),
+        ("post5_football_tally", football_payload),
+    ]
+
+    for key, desk_payload in desk_jobs:
+        if not desk_payload:
+            print(f"Skipping {key}: no qualifying payload available.")
             continue
 
         template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
-        excluded_list = ", ".join(sorted(claimed_states)) or "None"
-        anti_overlap = (
-            f"{DESK_GUARDRAILS.get(key, '')}\n"
-            f"Prior desks today already covered: {', '.join(used_angles) or 'None'}.\n"
-            f"EXCLUDED_STATES (already used by prior desks today—do NOT cite or feature): {excluded_list}.\n"
-            "Do NOT reuse their lead framing, headlines, or state-by-state lists."
-        )
+        is_gov_lane = key in ("post1_wire_desk", "post2_deep_dive", "post3_intel_memo")
+
+        anti_overlap = DESK_GUARDRAILS.get(key, "")
+        if is_gov_lane:
+            excluded_list = ", ".join(sorted(claimed_states)) or "None"
+            anti_overlap += (
+                f"\nPrior desks today already covered: {', '.join(used_angles) or 'None'}.\n"
+                f"EXCLUDED_STATES (already used by prior desks today—do NOT cite or feature): {excluded_list}.\n"
+                "Do NOT reuse their lead framing, headlines, or state-by-state lists."
+            )
+
         base_prompt = (
             template.replace("{{FORMATTED_DATE}}", formatted_date)
             .replace("{{ISO_WEEK}}", iso_week)
             .replace("{{LEDE_STYLE_INSTRUCTION}}", lede_instruction)
             .replace("{{FORBIDDEN_STATES}}", ", ".join(sorted(forbidden)) or "None")
-            .replace("{{DATA_PAYLOAD}}", data_payload)
+            .replace("{{DATA_PAYLOAD}}", desk_payload)
             + f"\n\n{anti_overlap}"
         )
 
         article = call_gemini(base_prompt)
-        issues = check_desk_leakage(key, article, claimed_states)
-        if issues:
-            print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
-            retry_prompt = (
-                base_prompt
-                + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
-                + "; ".join(issues)
-                + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
-            )
-            article = call_gemini(retry_prompt)
+        if is_gov_lane:
+            issues = check_desk_leakage(key, article, claimed_states)
+            if issues:
+                print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
+                retry_prompt = (
+                    base_prompt
+                    + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
+                    + "; ".join(issues)
+                    + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
+                )
+                article = call_gemini(retry_prompt)
 
         labels = label_cfg[key]["baseLabels"] + [iso_week]
 
@@ -358,12 +516,11 @@ def main():
             article["title"], final_html, labels, published_utc, access_token
         )
 
-        desk_states = extract_states(
-            f"{article.get('title', '')} {article.get('html', '')}"
-        )
-        if article.get("leadState"):
-            desk_states.add(normalize_jurisdiction(article["leadState"]))
-        claimed_states.update(desk_states)
+        if is_gov_lane:
+            desk_states = extract_states(f"{article.get('title', '')} {article.get('html', '')}")
+            if article.get("leadState"):
+                desk_states.add(normalize_jurisdiction(article["leadState"]))
+            claimed_states.update(desk_states)
 
         used_angles.append(f"{key} ({article.get('leadState', 'n/a')}: {article['title']})")
 
@@ -381,7 +538,7 @@ def main():
                 f"{linkedin_post}\n"
             )
 
-        if article.get("leadState"):
+        if article.get("leadState") and is_gov_lane:
             forbidden.add(article["leadState"])
             history["entries"].append(
                 {
