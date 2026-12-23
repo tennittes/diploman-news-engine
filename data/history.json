@@ -3,27 +3,6 @@
     {
       "date": "2026-12-21",
       "postType": "post1_wire_desk",
-      "leadState": "Cross River",
-      "theme": "Infrastructure and Security Divergence",
-      "bloggerPostId": "2098952481930693523"
-    },
-    {
-      "date": "2026-12-21",
-      "postType": "post2_deep_dive",
-      "leadState": "Plateau",
-      "theme": "Digital Governance and the Knowledge Economy",
-      "bloggerPostId": "355837256282188522"
-    },
-    {
-      "date": "2026-12-21",
-      "postType": "post3_intel_memo",
-      "leadState": "Adamawa",
-      "theme": "Humanitarian and Tactical Risk Monitoring",
-      "bloggerPostId": "1100446746342429031"
-    },
-    {
-      "date": "2026-12-21",
-      "postType": "post1_wire_desk",
       "leadState": "Osun",
       "theme": "Infrastructure Commissioning, Fiscal Enactment, and Active Security Risk",
       "bloggerPostId": "6838631884108701232"
@@ -146,6 +125,27 @@
       "leadState": "Jigawa",
       "theme": "Institutional Strengthening and Fiscal Consolidation",
       "bloggerPostId": "796208998907778800"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post1_wire_desk",
+      "leadState": "Imo",
+      "theme": "Fiscal Consolidation and Capital Infrastructure Delivery",
+      "bloggerPostId": "5412501754855836119"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post2_deep_dive",
+      "leadState": "Adamawa",
+      "theme": "Legacy consolidation and fiscal transition",
+      "bloggerPostId": "1157926388378754147"
+    },
+    {
+      "date": "2026-12-22",
+      "postType": "post3_intel_memo",
+      "leadState": "Zamfara",
+      "theme": "Security and Risk Briefing",
+      "bloggerPostId": "156124612860526395"
     }
   ]
 }
