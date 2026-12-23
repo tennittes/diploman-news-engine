@@ -117,39 +117,6 @@ def check_desk_leakage(post_key: str, article: dict, claimed_states: set[str]) -
     return issues
 
 
-def compute_square_safe_layout(title: str) -> tuple[int, int, int, list[str]]:
-    """
-    Fits headline text inside the centered 630x630 square safe zone of a 1200x630 banner
-    (safe X: 312..888, width ~576px; safe Y: ~152..486).
-    """
-    clean_title = " ".join((title or "").split())
-    tlen = len(clean_title)
-    if tlen <= 52:
-        font_size, wrap_w, line_gap = 44, 24, 54
-    elif tlen <= 82:
-        font_size, wrap_w, line_gap = 38, 28, 47
-    elif tlen <= 115:
-        font_size, wrap_w, line_gap = 33, 32, 41
-    else:
-        font_size, wrap_w, line_gap = 29, 36, 36
-
-    lines = textwrap.wrap(clean_title, width=wrap_w) or [clean_title]
-    max_block_h = 310
-    while len(lines) * line_gap > max_block_h and font_size > 23:
-        font_size -= 2
-        line_gap = max(28, int(round(font_size * 1.24)))
-        wrap_w = min(44, wrap_w + 3)
-        lines = textwrap.wrap(clean_title, width=wrap_w) or [clean_title]
-
-    block_h = len(lines) * line_gap
-    # Center vertically inside the 630px square while staying below badge (y<=144) and above divider (y=510).
-    safe_top = 154
-    safe_bottom = 492
-    centered_y = int(round(315 - block_h / 2 + font_size * 0.32))
-    start_y = max(safe_top, min(safe_bottom - block_h, centered_y))
-    return font_size, line_gap, start_y, lines
-
-
 def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str) -> str:
     label, accent, accent_dark = DESK_STYLE.get(
         post_key, ("DIPLOMAN TIMES", "#334155", "#1E293B")
@@ -159,13 +126,12 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     filename = f"{date_slug}-{post_key}.png"
     out_path = out_dir / filename
 
-    font_size, line_gap, start_y, lines = compute_square_safe_layout(title)
+    lines = textwrap.wrap(title, width=32)[:3]
     tspans = "".join(
-        f'<tspan x="312" dy="{0 if i == 0 else line_gap}">{html.escape(line)}</tspan>'
+        f'<tspan x="64" dy="{0 if i == 0 else 66}">{html.escape(line)}</tspan>'
         for i, line in enumerate(lines)
     )
 
-    # Square-safe crop guide: x=285..915 (width 630). Badge sits at top of the square safe zone.
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -179,11 +145,11 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="20" height="630" fill="url(#bar)"/>
-  <rect x="312" y="56" width="218" height="46" rx="6" fill="{accent}"/>
-  <text x="421" y="87" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
-  <text x="312" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
-  <line x1="285" y1="514" x2="915" y2="514" stroke="#334155" stroke-width="2"/>
-  <text x="600" y="558" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
+  <rect x="64" y="64" width="230" height="52" rx="6" fill="{accent}"/>
+  <text x="179" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
+  <text x="64" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="bold" fill="#F8FAFC">{tspans}</text>
+  <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
+  <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
 </svg>"""
 
     cairosvg.svg2png(
