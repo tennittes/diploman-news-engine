@@ -3,27 +3,6 @@
     {
       "date": "2026-12-22",
       "postType": "post1_wire_desk",
-      "leadState": "Kaduna",
-      "theme": "Fiscal Consolidation & Infrastructure Rollout",
-      "bloggerPostId": "5991897088118387978"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post2_deep_dive",
-      "leadState": "Akwa Ibom",
-      "theme": "Subnational Logistics and Last-Mile Service Delivery",
-      "bloggerPostId": "4213515364237729687"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post3_intel_memo",
-      "leadState": "Jigawa",
-      "theme": "Subnational Development and Social Welfare",
-      "bloggerPostId": "6584744047958143116"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post1_wire_desk",
       "leadState": "Ogun",
       "theme": "Subnational Fiscal Consolidation and Grassroots Asset Delivery",
       "bloggerPostId": "2629852770980751462"
@@ -146,6 +125,27 @@
       "leadState": "Yobe",
       "theme": "Humanitarian and Regional Security",
       "bloggerPostId": "7669366394063759674"
+    },
+    {
+      "date": "2026-12-23",
+      "postType": "post1_wire_desk",
+      "leadState": "Abia",
+      "theme": "Infrastructure and Judicial Reform",
+      "bloggerPostId": "3316647934788126269"
+    },
+    {
+      "date": "2026-12-23",
+      "postType": "post2_deep_dive",
+      "leadState": "Lagos State",
+      "theme": "Institutional Continuity and Asset Management",
+      "bloggerPostId": "2961292614670174044"
+    },
+    {
+      "date": "2026-12-23",
+      "postType": "post3_intel_memo",
+      "leadState": "Cross River",
+      "theme": "Transit Safety & Emergency Response",
+      "bloggerPostId": "64639948554136647"
     }
   ]
 }
