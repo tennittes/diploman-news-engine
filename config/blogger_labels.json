@@ -13,5 +13,11 @@
     "label": "Security Advisory",
     "baseLabels": ["Security Advisory", "Risk Profile", "Nigeria", "News Analysis"],
     "defaultDraft": true
+  },
+  "post4_policing_intel": {
+    "baseLabels": ["Policing Intel", "Security", "Diploman Times"]
+  },
+  "post5_football_tally": {
+    "baseLabels": ["Football Tally", "Sports Analytics", "Diploman Times"]
   }
 }
