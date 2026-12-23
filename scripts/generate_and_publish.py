@@ -3,6 +3,7 @@ import html
 import json
 import os
 from pathlib import Path
+import re
 import textwrap
 import time
 import cairosvg
@@ -28,6 +29,56 @@ DESK_STYLE = {
 }
 REPO_RAW_BASE = "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main"
 
+RISK_KEYWORDS = (
+    "security",
+    "kidnap",
+    "abduct",
+    "bandit",
+    "insurg",
+    "attack",
+    "clash",
+    "fire",
+    "flood",
+    "collapse",
+    "accident",
+    "crash",
+    "rescue",
+    "casualt",
+    "fatal",
+    "displac",
+    "humanitarian",
+    "food crisis",
+    "famine",
+    "outbreak",
+    "epidemic",
+    "cholera",
+    "screening",
+    "emergency",
+    "hazard",
+    "curfew",
+    "protest",
+    "unrest",
+    "evacuat",
+    "alert",
+)
+
+DESK_GUARDRAILS = {
+    "post1_wire_desk": (
+        "LANE LOCK (WIRE DESK): Focus on the single biggest breaking governance, fiscal, or "
+        "infrastructure shift. Do NOT include a state-by-state digest list (<ul>) or repeat "
+        "security/hazard incident roundups."
+    ),
+    "post2_deep_dive": (
+        "LANE LOCK (DEEP DIVE): Write a flowing comparative essay around ONE structural or "
+        "execution mechanism. Do NOT list states sequentially or mirror Post 1's breaking lede."
+    ),
+    "post3_intel_memo": (
+        "LANE LOCK (RISK & HUMANITARIAN DESK): Cover ONLY physical security, hazards, emergencies, "
+        "public health, or humanitarian conditions. Do NOT cover budgets, appropriations, fiscal "
+        "cycles, or state-by-state <h3> roll calls; group by corridor or risk theme in prose."
+    ),
+}
+
 
 def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -35,6 +86,38 @@ def load_json(path: Path):
 
 def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def has_risk_signals(payload_text: str) -> bool:
+    lowered = payload_text.lower()
+    return any(re.search(rf"\b{re.escape(kw)}", lowered) for kw in RISK_KEYWORDS)
+
+
+def compute_banner_layout(title: str) -> tuple[int, int, int, list[str], int]:
+    clean_title = " ".join((title or "").split())
+    tlen = len(clean_title)
+    if tlen <= 60:
+        font_size, wrap_w, line_gap = 54, 28, 68
+    elif tlen <= 95:
+        font_size, wrap_w, line_gap = 46, 35, 58
+    elif tlen <= 130:
+        font_size, wrap_w, line_gap = 39, 42, 50
+    else:
+        font_size, wrap_w, line_gap = 33, 50, 42
+
+    lines = textwrap.wrap(clean_title, width=wrap_w) or [clean_title]
+    # If a very long headline would collide with the footer divider (y=510), step down once more.
+    max_block_h = 315
+    while len(lines) * line_gap > max_block_h and font_size > 26:
+        font_size -= 3
+        line_gap = max(34, int(round(font_size * 1.26)))
+        wrap_w = min(64, int(wrap_w * 1.12))
+        lines = textwrap.wrap(clean_title, width=wrap_w) or [clean_title]
+
+    block_h = len(lines) * line_gap
+    center_y = 314
+    start_y = max(176, min(490 - block_h, int(round(center_y - block_h / 2 + font_size * 0.35))))
+    return font_size, line_gap, start_y, lines, block_h
 
 
 def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str) -> str:
@@ -46,9 +129,9 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     filename = f"{date_slug}-{post_key}.png"
     out_path = out_dir / filename
 
-    lines = textwrap.wrap(title, width=32)[:3]
+    font_size, line_gap, start_y, lines, _ = compute_banner_layout(title)
     tspans = "".join(
-        f'<tspan x="64" dy="{0 if i == 0 else 66}">{html.escape(line)}</tspan>'
+        f'<tspan x="64" dy="{0 if i == 0 else line_gap}">{html.escape(line)}</tspan>'
         for i, line in enumerate(lines)
     )
 
@@ -67,7 +150,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
   <rect width="20" height="630" fill="url(#bar)"/>
   <rect x="64" y="64" width="230" height="52" rx="6" fill="{accent}"/>
   <text x="179" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
-  <text x="64" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="bold" fill="#F8FAFC">{tspans}</text>
+  <text x="64" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
   <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
   <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
 </svg>"""
@@ -199,17 +282,30 @@ def main():
         if entry.get("leadState")
     }
 
+    risk_present = has_risk_signals(data_payload)
     fb_articles = []
     linkedin_posts = []
+    used_angles = []
     post_keys = ["post1_wire_desk", "post2_deep_dive", "post3_intel_memo"]
+
     for key in post_keys:
+        if key == "post3_intel_memo" and not risk_present:
+            print("Skipping post3_intel_memo: no security/hazard/humanitarian signals in payload.")
+            continue
+
         template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
+        anti_overlap = (
+            f"{DESK_GUARDRAILS.get(key, '')}\n"
+            f"Prior desks today already covered: {', '.join(used_angles) or 'None'}. "
+            "Do NOT reuse their lead framing, headlines, or state-by-state lists."
+        )
         prompt = (
             template.replace("{{FORMATTED_DATE}}", formatted_date)
             .replace("{{ISO_WEEK}}", iso_week)
             .replace("{{LEDE_STYLE_INSTRUCTION}}", lede_instruction)
             .replace("{{FORBIDDEN_STATES}}", ", ".join(sorted(forbidden)) or "None")
             .replace("{{DATA_PAYLOAD}}", data_payload)
+            + f"\n\n{anti_overlap}"
         )
         article = call_gemini(prompt)
         labels = label_cfg[key]["baseLabels"] + [iso_week]
@@ -232,6 +328,8 @@ def main():
         result = publish_to_blogger(
             article["title"], final_html, labels, published_utc, access_token
         )
+
+        used_angles.append(f"{key} ({article.get('leadState', 'n/a')}: {article['title']})")
 
         fb_article = (article.get("fb_article") or "").strip()
         if fb_article:
