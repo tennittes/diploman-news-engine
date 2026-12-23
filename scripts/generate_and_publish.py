@@ -126,9 +126,26 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     filename = f"{date_slug}-{post_key}.png"
     out_path = out_dir / filename
 
-    lines = textwrap.wrap(title, width=32)[:3]
+    # Keep original 52px font size and left-aligned layout, dynamically expanding
+    # line wrapping and line count to fill the vertical space above y=510.
+    clean_title = " ".join((title or "").split())
+    font_size = 52
+    base_line_gap = 66
+    start_y = 220
+    max_lines = max(3, int((510 - 24 - start_y) // base_line_gap) + 1)
+
+    lines = textwrap.wrap(clean_title, width=32)
+    if len(lines) > max_lines:
+        lines = textwrap.wrap(clean_title, width=38)
+    if len(lines) > max_lines:
+        lines = textwrap.wrap(clean_title, width=42)
+
+    line_gap = base_line_gap
+    if len(lines) > 4:
+        line_gap = max(54, int((510 - 24 - start_y) / max(1, len(lines) - 1)))
+
     tspans = "".join(
-        f'<tspan x="64" dy="{0 if i == 0 else 66}">{html.escape(line)}</tspan>'
+        f'<tspan x="64" dy="{0 if i == 0 else line_gap}">{html.escape(line)}</tspan>'
         for i, line in enumerate(lines)
     )
 
@@ -147,7 +164,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
   <rect width="20" height="630" fill="url(#bar)"/>
   <rect x="64" y="64" width="230" height="52" rx="6" fill="{accent}"/>
   <text x="179" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
-  <text x="64" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="bold" fill="#F8FAFC">{tspans}</text>
+  <text x="64" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
   <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
   <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
 </svg>"""
