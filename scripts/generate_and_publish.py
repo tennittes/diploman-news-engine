@@ -343,7 +343,7 @@ def list_available_models() -> list[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     resp = requests.get(url, timeout=30)
     resp.raise_for_status()
-    skip = ("tts", "image", "embedding", "vision", "audio")
+    skip = ("tts", "image", "embedding", "vision", "audio", "lyria", "nano-banana", "omni")
     preferred = ["gemini-3-flash-preview", "gemini-flash-lite-latest"]
     models = []
     for m in resp.json().get("models", []):
@@ -354,7 +354,6 @@ def list_available_models() -> list[str]:
             if "flash" in name or "pro" in name:
                 models.append(name)
     return preferred + [m for m in models if m not in preferred]
-
 
 def call_gemini(prompt: str) -> dict:
     payload = {
