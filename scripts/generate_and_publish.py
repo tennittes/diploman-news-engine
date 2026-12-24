@@ -201,7 +201,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
 
 def get_blogger_access_token() -> str:
     resp = requests.post(
-        "[https://oauth2.googleapis.com/token](https://oauth2.googleapis.com/token)",
+        "https://oauth2.googleapis.com/token",
         data={
             "client_id": GOOGLE_CLIENT_ID,
             "client_secret": GOOGLE_CLIENT_SECRET,
@@ -232,7 +232,7 @@ def call_gemini(prompt: str) -> dict:
 
     for model_name in candidates:
         url = (
-            "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"
+            "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_name}:generateContent?key={GEMINI_API_KEY}"
         )
         for attempt in range(2):
@@ -275,7 +275,7 @@ def publish_to_blogger(
 ):
     draft_flag = "true" if IS_DRAFT else "false"
     url = (
-        "[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/)"
+        "https://www.googleapis.com/blogger/v3/blogs/"
         f"{BLOGGER_BLOG_ID}/posts/?isDraft={draft_flag}"
     )
     headers = {
