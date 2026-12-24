@@ -3,27 +3,6 @@
     {
       "date": "2026-12-22",
       "postType": "post1_wire_desk",
-      "leadState": "Benue",
-      "theme": "2027 Fiscal Consolidation and Infrastructure Delivery",
-      "bloggerPostId": "9005124635620463444"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post2_deep_dive",
-      "leadState": "Edo",
-      "theme": "Decentralized Infrastructure and Institutional Capacity",
-      "bloggerPostId": "6964725352323587875"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post3_intel_memo",
-      "leadState": "Osun",
-      "theme": "Security Response & Institutional Strengthening",
-      "bloggerPostId": "7255731465042495543"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post1_wire_desk",
       "leadState": "Kaduna",
       "theme": "2027 Fiscal Consolidation and Infrastructure Delivery",
       "bloggerPostId": "5749754610719948261"
@@ -146,6 +125,27 @@
       "leadState": "Zamfara",
       "theme": "Kinetic Clearance & Festive Safety",
       "bloggerPostId": "2143987838607586170"
+    },
+    {
+      "date": "2026-12-24",
+      "postType": "post1_wire_desk",
+      "leadState": "Edo",
+      "theme": "Fiscal Policy & Infrastructure",
+      "bloggerPostId": "609762685132366919"
+    },
+    {
+      "date": "2026-12-24",
+      "postType": "post2_deep_dive",
+      "leadState": "Oyo",
+      "theme": "Fiscal Execution and Transparency Mechanisms",
+      "bloggerPostId": "6348651766147785256"
+    },
+    {
+      "date": "2026-12-24",
+      "postType": "post3_intel_memo",
+      "leadState": "Benue",
+      "theme": "Festive Security & Public Safety",
+      "bloggerPostId": "2657234854534052412"
     }
   ]
 }
