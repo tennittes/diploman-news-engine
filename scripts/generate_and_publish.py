@@ -408,13 +408,10 @@ def call_gemini(prompt: str) -> dict:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
     }
-    try:
-        candidates = list_available_models() + [MODEL]
-    except Exception:
-        candidates = ["gemini-3-flash-preview", "gemini-flash-lite-latest", MODEL]
-
+    candidates = list(dict.fromkeys([MODEL, "gemini-3-flash-preview", "gemini-flash-lite-latest"]))
     last_error = None
-    for model_name in dict.fromkeys(candidates):
+
+    for model_name in candidates:
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_name}:generateContent?key={GEMINI_API_KEY}"
@@ -424,25 +421,27 @@ def call_gemini(prompt: str) -> dict:
                 resp = requests.post(url, json=payload, timeout=120)
             except requests.exceptions.RequestException as exc:
                 last_error = f"{model_name} -> {type(exc).__name__}: {exc}"
-                print(f"Gemini {model_name} network error ({type(exc).__name__}), retrying...")
-                time.sleep(3)
+                time.sleep(2 ** attempt)
                 continue
+
+            if resp.status_code == 404:
+                last_error = f"{model_name} -> 404: {resp.text[:200]}"
+                break  # don't retry missing models
 
             if resp.status_code == 429:
                 last_error = f"{model_name} -> 429: {resp.text[:200]}"
-                print(f"Gemini {model_name} rate/quota limited (429); trying next model...")
-                break
+                time.sleep(15 * (attempt + 1))
+                continue
 
-            if resp.status_code in (404, 500, 502, 503, 504):
+            if resp.status_code in (500, 502, 503, 504):
                 last_error = f"{model_name} -> {resp.status_code}: {resp.text[:200]}"
-                print(f"Gemini {model_name} returned {resp.status_code}, retrying/falling back...")
-                time.sleep(3)
+                time.sleep(3 * (attempt + 1))
                 continue
 
             resp.raise_for_status()
             raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            print(f"Success using model: {model_name}")
             return parse_gemini_json(raw_text)
+
     raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
 
 
