@@ -170,7 +170,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     badge_w = max(230, len(label) * 19 + 48)
     badge_cx = 64 + badge_w / 2
 
-    svg = f"""<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="1200" height="630" viewBox="0 0 1200 630">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0F172A"/>
