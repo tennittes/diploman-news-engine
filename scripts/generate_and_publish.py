@@ -412,6 +412,8 @@ def call_gemini(prompt: str) -> dict:
     }
     candidates = list(dict.fromkeys([MODEL, "gemini-3-flash-preview", "gemini-flash-lite-latest"]))
     last_error = None
+    saw_429 = False
+    total_attempts = 0
 
     for model_name in candidates:
         url = (
@@ -431,19 +433,25 @@ def call_gemini(prompt: str) -> dict:
                 break  # don't retry missing models
 
             if resp.status_code == 429:
+                saw_429 = True
+                total_attempts += 1
                 last_error = f"{model_name} -> 429: {resp.text[:200]}"
-                time.sleep(15 * (attempt + 1))
+                if attempt == 0:
+                    time.sleep(15)
                 continue
 
             if resp.status_code in (500, 502, 503, 504):
                 last_error = f"{model_name} -> {resp.status_code}: {resp.text[:200]}"
-                time.sleep(3 * (attempt + 1))
+                if attempt == 0:
+                    time.sleep(3)
                 continue
 
             resp.raise_for_status()
             raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
             return parse_gemini_json(raw_text)
 
+    if saw_429 and total_attempts >= len(candidates):
+        raise QuotaExhaustedError(f"All Gemini models hit 429 quota. Last error: {last_error}")
     raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
 
 
@@ -470,7 +478,6 @@ def publish_to_blogger(
     resp = requests.post(url, headers=headers, json=body, timeout=30)
     resp.raise_for_status()
     return resp.json()
-
 
 def main():
     now_utc = dt.datetime.now(dt.timezone.utc)
