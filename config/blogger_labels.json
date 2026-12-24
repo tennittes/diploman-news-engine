@@ -13,15 +13,5 @@
     "label": "Security Advisory",
     "baseLabels": ["Governance Score", "Security Advisory", "Risk Profile", "Nigeria", "News Analysis"],
     "defaultDraft": true
-  },
-  "post4_policing_intel": {
-    "label": "Policing Intel",
-    "baseLabels": ["Policing Intel", "Security", "Diploman Times"],
-    "defaultDraft": true
-  },
-  "post5_football_tally": {
-    "label": "Football Tally",
-    "baseLabels": ["Football Tally", "Sports Analytics", "Diploman Times"],
-    "defaultDraft": true
   }
 }
