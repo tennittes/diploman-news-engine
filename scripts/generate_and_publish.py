@@ -73,7 +73,7 @@ DESK_GUARDRAILS = {
     "post4_policing_intel": (
         "LANE LOCK (POLICING INTEL GATEKEEPER): Cover ONLY law enforcement operations, convictions, "
         "recoveries, CRU accountability, and preventive police directives from B4. Link to "
-        "policing.diplomantimes.com."
+        "policingintel.diplomantimes.com."
     ),
     "post5_football_tally": (
         "LANE LOCK (FOOTBALL TALLY GATEKEEPER): Main domain (diplomantimes.com) publishes the "
@@ -271,9 +271,12 @@ def has_risk_signals(payload_text: str) -> bool:
 
 
 def normalize_jurisdiction(name: str) -> str:
-    if name in ("FCT", "Federal Capital Territory", "Abuja"):
+    cleaned = (name or "").strip()
+    if cleaned in ("FCT", "Federal Capital Territory", "Abuja", "FCT Abuja"):
         return "FCT Abuja"
-    return name
+    if cleaned.endswith(" State"):
+        cleaned = cleaned[:-6].strip()
+    return cleaned
 
 
 def extract_states(text: str) -> set[str]:
@@ -413,7 +416,7 @@ def call_gemini(prompt: str) -> dict:
     last_error = None
     for model_name in dict.fromkeys(candidates):
         url = (
-            f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"
+            "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"
             f"{model_name}:generateContent?key={GEMINI_API_KEY}"
         )
         for attempt in range(2):
@@ -448,7 +451,7 @@ def publish_to_blogger(
 ):
     draft_flag = "true" if IS_DRAFT else "false"
     url = (
-        f"[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/)"
+        "[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/)"
         f"{BLOGGER_BLOG_ID}/posts/?isDraft={draft_flag}"
     )
     headers = {
@@ -495,7 +498,7 @@ def main():
 
     recent_days = int(rules.get("constraints", {}).get("avoidRecentLeadStatesDays", 3))
     forbidden = {
-        entry["leadState"]
+        normalize_jurisdiction(entry["leadState"])
         for entry in history["entries"][-(recent_days * 3) :]
         if entry.get("leadState")
     }
@@ -594,12 +597,13 @@ def main():
             linkedin_posts.append(f"=== {key.upper()} | {title} ===\n{linkedin_post}\n")
 
         if article.get("leadState") and is_gov_lane:
-            forbidden.add(article["leadState"])
+            normalized_lead = normalize_jurisdiction(article["leadState"])
+            forbidden.add(normalized_lead)
             history["entries"].append(
                 {
                     "date": date_slug,
                     "postType": key,
-                    "leadState": article["leadState"],
+                    "leadState": normalized_lead,
                     "theme": article.get("theme", ""),
                     "bloggerPostId": result.get("id"),
                 }
