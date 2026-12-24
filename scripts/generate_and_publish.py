@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 PROMPTS_DIR = ROOT / "prompts"
 DATA_DIR = ROOT / "data"
-REPOS_DIR = ROOT / "repos"
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 BLOGGER_BLOG_ID = os.environ["BLOGGER_BLOG_ID"]
@@ -27,8 +26,6 @@ DESK_STYLE = {
     "post1_wire_desk": ("WIRE DESK", "#B91C1C", "#7F1D1D"),
     "post2_deep_dive": ("DEEP DIVE", "#1D4ED8", "#1E3A8A"),
     "post3_intel_memo": ("INTEL MEMO", "#0F766E", "#134E4A"),
-    "post4_policing_intel": ("POLICING INTEL", "#4338CA", "#312E81"),
-    "post5_football_tally": ("FOOTBALL TALLY", "#047857", "#064E3B"),
 }
 REPO_RAW_BASE = "https://raw.githubusercontent.com/tennittes/diploman-news-engine/main"
 
@@ -70,17 +67,6 @@ DESK_GUARDRAILS = {
         "cycles, routine facility handovers, or state-by-state <h3> roll calls; group by corridor "
         "or risk theme in prose."
     ),
-    "post4_policing_intel": (
-        "LANE LOCK (POLICING INTEL GATEKEEPER): Cover ONLY law enforcement operations, convictions, "
-        "recoveries, CRU accountability, and preventive police directives from B4. Link to "
-        "policingintel.diplomantimes.com."
-    ),
-    "post5_football_tally": (
-        "LANE LOCK (FOOTBALL TALLY GATEKEEPER): Main domain (diplomantimes.com) publishes the "
-        "MACRO league index — cumulative and average DFT, STD, and Weak Points across the 8-league "
-        "slate, split-table counts, and confederation comparisons. Do NOT write club-vs-same-club "
-        "comparisons. Attribute individual club spotlights to footballtally.diplomantimes.com."
-    ),
 }
 
 
@@ -93,29 +79,6 @@ def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def parse_js_or_json_object(raw_text: str) -> dict:
-    stripped = raw_text.strip()
-    if stripped.startswith("{"):
-        try:
-            return json.loads(stripped)
-        except json.JSONDecodeError:
-            pass
-    match = re.search(r"=\s*(\{[\s\S]*\})\s*;\s*(?:export\b|$)", raw_text)
-    if match:
-        return json.loads(match.group(1))
-    start = raw_text.find("{")
-    if start != -1:
-        depth = 0
-        for i in range(start, len(raw_text)):
-            if raw_text[i] == "{":
-                depth += 1
-            elif raw_text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    return json.loads(raw_text[start : i + 1])
-    raise ValueError("Could not parse JSON object from payload file.")
-
-
 def parse_gemini_json(raw_text: str) -> dict:
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
@@ -124,145 +87,12 @@ def parse_gemini_json(raw_text: str) -> dict:
     return json.loads(cleaned)
 
 
-def resolve_monthly_master(repo_dir: Path, now_utc: dt.datetime) -> Path | None:
-    month_slug = now_utc.strftime("%b%Y").lower()
-    candidate = repo_dir / month_slug / "master-data.json"
-    if candidate.exists():
-        return candidate
-    matches = sorted(repo_dir.glob("*/master-data.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    return matches[0] if matches else None
-
-
-def load_governance_payload(now_utc: dt.datetime) -> str:
-    gov_repo = REPOS_DIR / "governance"
-    master_path = resolve_monthly_master(gov_repo, now_utc)
-    if master_path:
-        print(f"Loaded governance payload from: {master_path}")
-        raw = master_path.read_text(encoding="utf-8")
-        try:
-            bundle = parse_js_or_json_object(raw)
-            if "jurisdictions" in bundle:
-                slim = {
-                    k: bundle[k]
-                    for k in (
-                        "date", "isoWeek", "displayDate", "formattedDate",
-                        "metadata", "reportTitles", "macroAnalysis", "corridorGroups",
-                    )
-                    if k in bundle
-                }
-                slim["activeJurisdictions"] = [j for j in bundle["jurisdictions"] if j.get("isActive")]
-                return json.dumps(slim, indent=2, ensure_ascii=False)
-        except Exception as exc:
-            print(f"Governance JS/JSON slimming fallback ({exc}); passing raw text.")
-        return raw
-
-    fallback = DATA_DIR / "latest_payload.json"
-    if fallback.exists():
-        print(f"Using local fallback governance payload: {fallback}")
-        return fallback.read_text(encoding="utf-8")
-    raise FileNotFoundError("No governance payload found in repos/governance or data/latest_payload.json.")
-
-
-def load_policing_payload(now_utc: dt.datetime) -> str | None:
-    pol_repo = REPOS_DIR / "policing"
-    master_path = resolve_monthly_master(pol_repo, now_utc)
-    if not master_path:
-        print("Policing Intel payload not found; skipping post4_policing_intel.")
-        return None
-    print(f"Loaded policing intel payload from: {master_path}")
-    data = parse_js_or_json_object(master_path.read_text(encoding="utf-8"))
-    rows = data.get("globalCodeData_B4", [])
-    if not rows:
-        return None
-
-    max_day = max((r.get("dayNumber", 0) for r in rows), default=0)
-    today_rows = [r for r in rows if r.get("dayNumber") == max_day]
-    active_rows = [
-        r for r in today_rows
-        if r.get("iccsCategory") != "No Relevant Category"
-        or r.get("clearanceStatus") != "PROACTIVE_CONTAINMENT"
-    ]
-    if not active_rows:
-        print(f"No active (non-baseline) Policing Intel entries for dayNumber={max_day}; skipping post4_policing_intel.")
-        return None
-
-    active_rows.sort(key=lambda r: r.get("rankingNumber", 999))
-    slim = {
-        "activeMonth": data.get("activeMonth"),
-        "dayNumber": max_day,
-        "displayDate": active_rows[0].get("displayDate"),
-        "activeEntriesCount": len(active_rows),
-        "activeEntries": active_rows,
-    }
-    return json.dumps(slim, indent=2, ensure_ascii=False)
-
-
-def _extract_queue_reports(queue_path: Path) -> list[dict]:
-    if not queue_path.exists():
-        return []
-    raw = load_json(queue_path)
-    if isinstance(raw, list):
-        return [r for r in raw if isinstance(r, dict)]
-    if isinstance(raw, dict):
-        reports = raw.get("newsReports") or raw.get("items") or []
-        return [r for r in reports if isinstance(r, dict)]
-    return []
-
-
-def load_football_payload() -> str | None:
-    fb_root = REPOS_DIR / "football"
-    fb_dir = fb_root / "state" / "footballtally"
-    summary_path = fb_dir / "daily_metrics_summary.json"
-    selection_path = fb_dir / "latest_selection.json"
-
-    queue_candidates = [
-        fb_root / "state" / "news-queue.json",
-        fb_root / "news-queue.json",
-        fb_dir / "news-queue.json",
-    ]
-    sub_queue_candidates = [
-        fb_root / "state" / "subdomain-queue.json",
-        fb_root / "subdomain-queue.json",
-        fb_dir / "subdomain-queue.json",
-    ]
-
-    main_queue = next((_extract_queue_reports(p) for p in queue_candidates if p.exists()), [])
-    sub_queue = next((_extract_queue_reports(p) for p in sub_queue_candidates if p.exists()), [])
-
-    if not summary_path.exists() and not selection_path.exists() and not main_queue:
-        print("Football Tally payload not found; skipping post5_football_tally.")
-        return None
-
-    payload: dict = {}
-    if selection_path.exists():
-        payload["selection"] = load_json(selection_path)
-    if summary_path.exists():
-        summary = load_json(summary_path)
-        payload["summary"] = {
-            k: summary[k]
-            for k in (
-                "run_date_utc", "effective_data_date", "latest_match_date_utc",
-                "hasNewMatchOutcomes", "isQuietWeekdayRotation", "tracked_league_count",
-                "active_league_count", "active_league_codes",
-                "active_league_code", "active_league_name", "macro_aggregates",
-                "next_fixture_date_utc", "top_primary_entity", "top_primary_score",
-                "top_weak_points_club", "maxWeakPoints", "lowest_weak_points_club",
-                "minWeakPoints", "hasWeakPointsDivergence", "active_league_standings",
-                "leagues",
-            )
-            if k in summary
-        }
-        payload["upcomingFixturesSample"] = (summary.get("next_fixtures") or [])[:6]
-
-    if main_queue:
-        payload["queuedMainBrief"] = main_queue[0]
-    if sub_queue:
-        payload["queuedSubdomainBrief"] = {
-            k: v for k, v in sub_queue[0].items() if k != "table_html"
-        }
-
-    print(f"Loaded Football Tally payload from: {fb_dir} (queued={len(main_queue)}, sub_queued={len(sub_queue)})")
-    return json.dumps(payload, indent=2, ensure_ascii=False)
+def load_latest_payload() -> str:
+    payload_path = DATA_DIR / "latest_payload.json"
+    if not payload_path.exists():
+        raise FileNotFoundError(f"Missing payload file: {payload_path}")
+    print(f"Loaded payload from: {payload_path}")
+    return payload_path.read_text(encoding="utf-8")
 
 
 def has_risk_signals(payload_text: str) -> bool:
@@ -340,7 +170,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     badge_w = max(230, len(label) * 19 + 48)
     badge_cx = 64 + badge_w / 2
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    svg = f"""<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0F172A"/>
@@ -371,7 +201,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
 
 def get_blogger_access_token() -> str:
     resp = requests.post(
-        "https://oauth2.googleapis.com/token",
+        "[https://oauth2.googleapis.com/token](https://oauth2.googleapis.com/token)",
         data={
             "client_id": GOOGLE_CLIENT_ID,
             "client_secret": GOOGLE_CLIENT_SECRET,
@@ -386,24 +216,9 @@ def get_blogger_access_token() -> str:
     return resp.json()["access_token"]
 
 
-def list_available_models() -> list[str]:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
-    resp = requests.get(url, timeout=30)
-    resp.raise_for_status()
-    skip = ("tts", "image", "embedding", "vision", "audio", "lyria", "nano-banana", "omni")
-    preferred = ["gemini-3-flash-preview", "gemini-flash-lite-latest"]
-    models = []
-    for m in resp.json().get("models", []):
-        if "generateContent" in m.get("supportedGenerationMethods", []):
-            name = m["name"].replace("models/", "")
-            if any(s in name for s in skip):
-                continue
-            if "flash" in name or "pro" in name:
-                models.append(name)
-    return preferred + [m for m in models if m not in preferred]
-
 class QuotaExhaustedError(RuntimeError):
     pass
+
 
 def call_gemini(prompt: str) -> dict:
     payload = {
@@ -417,7 +232,7 @@ def call_gemini(prompt: str) -> dict:
 
     for model_name in candidates:
         url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
+            "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"
             f"{model_name}:generateContent?key={GEMINI_API_KEY}"
         )
         for attempt in range(2):
@@ -430,7 +245,7 @@ def call_gemini(prompt: str) -> dict:
 
             if resp.status_code == 404:
                 last_error = f"{model_name} -> 404: {resp.text[:200]}"
-                break  # don't retry missing models
+                break
 
             if resp.status_code == 429:
                 saw_429 = True
@@ -460,7 +275,7 @@ def publish_to_blogger(
 ):
     draft_flag = "true" if IS_DRAFT else "false"
     url = (
-        "https://www.googleapis.com/blogger/v3/blogs/"
+        "[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/)"
         f"{BLOGGER_BLOG_ID}/posts/?isDraft={draft_flag}"
     )
     headers = {
@@ -479,6 +294,7 @@ def publish_to_blogger(
     resp.raise_for_status()
     return resp.json()
 
+
 def main():
     now_utc = dt.datetime.now(dt.timezone.utc)
     published_utc = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -493,10 +309,7 @@ def main():
     if not isinstance(history, dict) or not isinstance(history.get("entries"), list):
         history = {"entries": []}
 
-    governance_payload = load_governance_payload(now_utc)
-    policing_payload = load_policing_payload(now_utc)
-    football_payload = load_football_payload()
-
+    payload_text = load_latest_payload()
     access_token = get_blogger_access_token()
 
     rotation_modulo = max(1, int(rules.get("rotationModulo", 1)))
@@ -511,7 +324,7 @@ def main():
         if entry.get("leadState")
     }
 
-    risk_present = has_risk_signals(governance_payload)
+    risk_present = has_risk_signals(payload_text)
     fb_articles = []
     linkedin_posts = []
     used_angles = []
@@ -520,11 +333,9 @@ def main():
     published_count = 0
 
     desk_jobs = [
-        ("post1_wire_desk", governance_payload),
-        ("post2_deep_dive", governance_payload),
-        ("post3_intel_memo", governance_payload if risk_present else None),
-        ("post4_policing_intel", policing_payload),
-        ("post5_football_tally", football_payload),
+        ("post1_wire_desk", payload_text),
+        ("post2_deep_dive", payload_text),
+        ("post3_intel_memo", payload_text if risk_present else None),
     ]
 
     for key, desk_payload in desk_jobs:
@@ -533,16 +344,13 @@ def main():
             continue
 
         template = (PROMPTS_DIR / f"{key}.md").read_text(encoding="utf-8")
-        is_gov_lane = key in ("post1_wire_desk", "post2_deep_dive", "post3_intel_memo")
-
-        anti_overlap = DESK_GUARDRAILS.get(key, "")
-        if is_gov_lane:
-            excluded_list = ", ".join(sorted(claimed_states)) or "None"
-            anti_overlap += (
-                f"\nPrior desks today already covered: {', '.join(used_angles) or 'None'}.\n"
-                f"EXCLUDED_STATES (already used by prior desks today—do NOT cite or feature): {excluded_list}.\n"
-                "Do NOT reuse their lead framing, headlines, or state-by-state lists."
-            )
+        excluded_list = ", ".join(sorted(claimed_states)) or "None"
+        anti_overlap = (
+            DESK_GUARDRAILS.get(key, "")
+            + f"\nPrior desks today already covered: {', '.join(used_angles) or 'None'}.\n"
+            + f"EXCLUDED_STATES (already used by prior desks today—do NOT cite or feature): {excluded_list}.\n"
+            + "Do NOT reuse their lead framing, headlines, or state-by-state lists."
+        )
 
         base_prompt = (
             template.replace("{{FORMATTED_DATE}}", formatted_date)
@@ -555,22 +363,19 @@ def main():
 
         try:
             article = call_gemini(base_prompt)
-            if is_gov_lane:
-                issues = check_desk_leakage(key, article, claimed_states)
-                if issues:
-                    print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
-                    retry_prompt = (
-                        base_prompt
-                        + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
-                        + "; ".join(issues)
-                        + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
-                    )
-                    article = call_gemini(retry_prompt)
+            issues = check_desk_leakage(key, article, claimed_states)
+            if issues:
+                print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
+                retry_prompt = (
+                    base_prompt
+                    + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
+                    + "; ".join(issues)
+                    + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
+                )
+                article = call_gemini(retry_prompt)
         except QuotaExhaustedError as exc:
             print(f"Quota exhausted on {key}; recording partial run: {exc}")
             failed_desks.append((key, "429_quota"))
-            if key in ("post4_policing_intel", "post5_football_tally"):
-                continue
             break
 
         title = (article.get("title") or "").strip()
@@ -599,11 +404,10 @@ def main():
         result = publish_to_blogger(title, final_html, labels, published_utc, access_token)
         published_count += 1
 
-        if is_gov_lane:
-            desk_states = extract_states(f"{title} {body_html}")
-            if article.get("leadState"):
-                desk_states.add(normalize_jurisdiction(article["leadState"]))
-            claimed_states.update(desk_states)
+        desk_states = extract_states(f"{title} {body_html}")
+        if article.get("leadState"):
+            desk_states.add(normalize_jurisdiction(article["leadState"]))
+        claimed_states.update(desk_states)
 
         used_angles.append(f"{key} ({article.get('leadState', 'n/a')}: {title})")
 
@@ -615,7 +419,7 @@ def main():
         if linkedin_post:
             linkedin_posts.append(f"=== {key.upper()} | {title} ===\n{linkedin_post}\n")
 
-        if article.get("leadState") and is_gov_lane:
+        if article.get("leadState"):
             normalized_lead = normalize_jurisdiction(article["leadState"])
             forbidden.add(normalized_lead)
             history["entries"].append(
