@@ -340,7 +340,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
     badge_w = max(230, len(label) * 19 + 48)
     badge_cx = 64 + badge_w / 2
 
-    svg = f"""<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="1200" height="630" viewBox="0 0 1200 630">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0F172A"/>
@@ -371,7 +371,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
 
 def get_blogger_access_token() -> str:
     resp = requests.post(
-        "[https://oauth2.googleapis.com/token](https://oauth2.googleapis.com/token)",
+        "https://oauth2.googleapis.com/token",
         data={
             "client_id": GOOGLE_CLIENT_ID,
             "client_secret": GOOGLE_CLIENT_SECRET,
@@ -387,7 +387,7 @@ def get_blogger_access_token() -> str:
 
 
 def list_available_models() -> list[str]:
-    url = f"[https://generativelanguage.googleapis.com/v1beta/models?key=](https://generativelanguage.googleapis.com/v1beta/models?key=){GEMINI_API_KEY}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     resp = requests.get(url, timeout=30)
     resp.raise_for_status()
     skip = ("tts", "image", "embedding", "vision", "audio", "lyria", "nano-banana", "omni")
@@ -416,7 +416,7 @@ def call_gemini(prompt: str) -> dict:
     last_error = None
     for model_name in dict.fromkeys(candidates):
         url = (
-            "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"
+            "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_name}:generateContent?key={GEMINI_API_KEY}"
         )
         for attempt in range(2):
@@ -451,7 +451,7 @@ def publish_to_blogger(
 ):
     draft_flag = "true" if IS_DRAFT else "false"
     url = (
-        "[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/)"
+        "https://www.googleapis.com/blogger/v3/blogs/"
         f"{BLOGGER_BLOG_ID}/posts/?isDraft={draft_flag}"
     )
     headers = {
