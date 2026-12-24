@@ -76,9 +76,10 @@ DESK_GUARDRAILS = {
         "policing.diplomantimes.com."
     ),
     "post5_football_tally": (
-        "LANE LOCK (FOOTBALL TALLY GATEKEEPER): Cover ONLY the 8-league Half-by-Half DFT vs. STD "
-        "analytics angle, active league/club spotlight from the queued brief, and upcoming fixtures. "
-        "Link to footballtally.diplomantimes.com."
+        "LANE LOCK (FOOTBALL TALLY GATEKEEPER): Main domain (diplomantimes.com) publishes the "
+        "MACRO league index — cumulative and average DFT, STD, and Weak Points across the 8-league "
+        "slate, split-table counts, and confederation comparisons. Do NOT write club-vs-same-club "
+        "comparisons. Attribute individual club spotlights to footballtally.diplomantimes.com."
     ),
 }
 
@@ -243,10 +244,11 @@ def load_football_payload() -> str | None:
                 "run_date_utc", "effective_data_date", "latest_match_date_utc",
                 "hasNewMatchOutcomes", "isQuietWeekdayRotation", "tracked_league_count",
                 "active_league_count", "active_league_codes",
-                "active_league_code", "active_league_name", "next_fixture_date_utc",
-                "top_primary_entity", "top_primary_score", "top_weak_points_club",
-                "maxWeakPoints", "lowest_weak_points_club", "minWeakPoints",
-                "hasWeakPointsDivergence", "active_league_standings", "leagues",
+                "active_league_code", "active_league_name", "macro_aggregates",
+                "next_fixture_date_utc", "top_primary_entity", "top_primary_score",
+                "top_weak_points_club", "maxWeakPoints", "lowest_weak_points_club",
+                "minWeakPoints", "hasWeakPointsDivergence", "active_league_standings",
+                "leagues",
             )
             if k in summary
         }
@@ -255,7 +257,9 @@ def load_football_payload() -> str | None:
     if main_queue:
         payload["queuedMainBrief"] = main_queue[0]
     if sub_queue:
-        payload["queuedSubdomainBrief"] = sub_queue[0]
+        payload["queuedSubdomainBrief"] = {
+            k: v for k, v in sub_queue[0].items() if k != "table_html"
+        }
 
     print(f"Loaded Football Tally payload from: {fb_dir} (queued={len(main_queue)}, sub_queued={len(sub_queue)})")
     return json.dumps(payload, indent=2, ensure_ascii=False)
