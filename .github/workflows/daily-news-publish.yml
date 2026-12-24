@@ -17,30 +17,6 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Checkout governance data repo
-        uses: actions/checkout@v4
-        with:
-          repository: tennittes/diploman-data-engine
-          path: repos/governance
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Checkout policing intel repo
-        uses: actions/checkout@v4
-        with:
-          repository: tennittes/diploman-policing-intel
-          path: repos/policing
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Checkout football tally repo
-        uses: actions/checkout@v4
-        with:
-          repository: tennittes/diploman-football-tally
-          path: repos/football
-          fetch-depth: 1
-          persist-credentials: false
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -61,7 +37,7 @@ jobs:
             pip install "requests>=2.31,<3" "cairosvg>=2.7,<3"
           fi
 
-      - name: Generate & Push 5 Distinct News Posts
+      - name: Generate & Push 3 Distinct News Posts
         id: generate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -73,6 +49,7 @@ jobs:
         run: python scripts/generate_and_publish.py
 
       - name: Save Rotation History, FB Articles, LinkedIn Posts & Assets
+        if: always()
         run: |
           git config user.name "diploman-news-bot"
           git config user.email "bot@diplomantimes.com"
