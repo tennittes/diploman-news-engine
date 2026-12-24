@@ -402,6 +402,8 @@ def list_available_models() -> list[str]:
                 models.append(name)
     return preferred + [m for m in models if m not in preferred]
 
+class QuotaExhaustedError(RuntimeError):
+    pass
 
 def call_gemini(prompt: str) -> dict:
     payload = {
@@ -507,6 +509,8 @@ def main():
     linkedin_posts = []
     used_angles = []
     claimed_states = set()
+    failed_desks = []
+    published_count = 0
 
     desk_jobs = [
         ("post1_wire_desk", governance_payload),
@@ -542,23 +546,31 @@ def main():
             + f"\n\n{anti_overlap}"
         )
 
-        article = call_gemini(base_prompt)
-        if is_gov_lane:
-            issues = check_desk_leakage(key, article, claimed_states)
-            if issues:
-                print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
-                retry_prompt = (
-                    base_prompt
-                    + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
-                    + "; ".join(issues)
-                    + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
-                )
-                article = call_gemini(retry_prompt)
+        try:
+            article = call_gemini(base_prompt)
+            if is_gov_lane:
+                issues = check_desk_leakage(key, article, claimed_states)
+                if issues:
+                    print(f"Leakage detected for {key} ({'; '.join(issues)}); retrying once with strict lock...")
+                    retry_prompt = (
+                        base_prompt
+                        + "\n\nSTRICT RETRY CORRECTION: Your previous draft failed lane isolation: "
+                        + "; ".join(issues)
+                        + ". Rewrite completely using only non-excluded jurisdictions and strictly inside this desk's lane."
+                    )
+                    article = call_gemini(retry_prompt)
+        except QuotaExhaustedError as exc:
+            print(f"Quota exhausted on {key}; recording partial run: {exc}")
+            failed_desks.append((key, "429_quota"))
+            if key in ("post4_policing_intel", "post5_football_tally"):
+                continue
+            break
 
         title = (article.get("title") or "").strip()
         body_html = (article.get("html") or "").strip()
         if not title or not body_html:
             print(f"Skipping {key}: Gemini returned missing title or html.")
+            failed_desks.append((key, "empty_output"))
             continue
 
         labels = list(label_cfg[key]["baseLabels"]) + [iso_week]
@@ -578,6 +590,7 @@ def main():
         final_html = banner_html + body_html
 
         result = publish_to_blogger(title, final_html, labels, published_utc, access_token)
+        published_count += 1
 
         if is_gov_lane:
             desk_states = extract_states(f"{title} {body_html}")
@@ -629,6 +642,17 @@ def main():
             encoding="utf-8",
         )
         print(f"Saved {len(linkedin_posts)} LinkedIn post(s) to {li_path}")
+
+    if failed_desks:
+        summary_line = "MISSING_DESKS: " + ", ".join(f"{k}:{reason}" for k, reason in failed_desks)
+        print(summary_line)
+        step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if step_summary:
+            with open(step_summary, "a", encoding="utf-8") as fh:
+                fh.write(f"\n### Partial Run Notice\n- {summary_line}\n- Published count: {published_count}\n")
+
+    if published_count == 0:
+        raise RuntimeError("No posts were published during this run.")
 
 
 if __name__ == "__main__":
