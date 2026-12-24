@@ -351,7 +351,7 @@ def generate_banner_png(post_key: str, title: str, date_str: str, date_slug: str
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="20" height="630" fill="url(#bar)"/>
   <rect x="64" y="64" width="{badge_w}" height="52" rx="6" fill="{accent}"/>
-  <text x="{badge_cx}" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{label}</text>
+  <text x="{badge_cx}" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" letter-spacing="2">{html.escape(label)}</text>
   <text x="64" y="{start_y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="{font_size}" font-weight="bold" fill="#F8FAFC">{tspans}</text>
   <line x1="64" y1="510" x2="1136" y2="510" stroke="#334155" stroke-width="2"/>
   <text x="64" y="556" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#94A3B8" letter-spacing="1.5">DIPLOMAN TIMES  |  {html.escape(date_str)}</text>
@@ -412,7 +412,10 @@ def call_gemini(prompt: str) -> dict:
 
     last_error = None
     for model_name in dict.fromkeys(candidates):
-        url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model_name}:generateContent?key={GEMINI_API_KEY}"
+        url = (
+            f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"
+            f"{model_name}:generateContent?key={GEMINI_API_KEY}"
+        )
         for attempt in range(2):
             try:
                 resp = requests.post(url, json=payload, timeout=120)
@@ -444,7 +447,10 @@ def publish_to_blogger(
     title: str, html_content: str, labels: list[str], published_utc: str, access_token: str
 ):
     draft_flag = "true" if IS_DRAFT else "false"
-    url = f"[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/){BLOGGER_BLOG_ID}/posts/?isDraft={draft_flag}"
+    url = (
+        f"[https://www.googleapis.com/blogger/v3/blogs/](https://www.googleapis.com/blogger/v3/blogs/)"
+        f"{BLOGGER_BLOG_ID}/posts/?isDraft={draft_flag}"
+    )
     headers = {
         "Authorization": f"Bearer {access_token}",
         "Content-Type": "application/json",
@@ -482,10 +488,12 @@ def main():
 
     access_token = get_blogger_access_token()
 
-    style_key = str(day_number % rules["rotationModulo"])
-    lede_instruction = rules["ledeStyles"][style_key]["instruction"]
+    rotation_modulo = max(1, int(rules.get("rotationModulo", 1)))
+    style_key = str(day_number % rotation_modulo)
+    lede_styles = rules.get("ledeStyles", {})
+    lede_instruction = lede_styles.get(style_key, {}).get("instruction", "")
 
-    recent_days = rules["constraints"]["avoidRecentLeadStatesDays"]
+    recent_days = int(rules.get("constraints", {}).get("avoidRecentLeadStatesDays", 3))
     forbidden = {
         entry["leadState"]
         for entry in history["entries"][-(recent_days * 3) :]
