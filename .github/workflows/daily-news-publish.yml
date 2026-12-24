@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout diploman-news-engine
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Checkout governance data repo
         uses: actions/checkout@v4
@@ -21,6 +23,7 @@ jobs:
           repository: tennittes/diploman-data-engine
           path: repos/governance
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout policing intel repo
         uses: actions/checkout@v4
@@ -28,6 +31,7 @@ jobs:
           repository: tennittes/diploman-policing-intel
           path: repos/policing
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout football tally repo
         uses: actions/checkout@v4
@@ -35,14 +39,27 @@ jobs:
           repository: tennittes/diploman-football-tally
           path: repos/football
           fetch-depth: 1
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            **/requirements.txt
+            pyproject.toml
+            **/pyproject.toml
 
       - name: Install dependencies
-        run: pip install --upgrade pip && pip install "requests>=2.31,<3" "cairosvg>=2.7,<3"
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install "requests>=2.31,<3" "cairosvg>=2.7,<3"
+          fi
 
       - name: Generate & Push 5 Distinct News Posts
         id: generate
@@ -60,10 +77,11 @@ jobs:
           git config user.name "diploman-news-bot"
           git config user.email "bot@diplomantimes.com"
           git rm --ignore-unmatch data/latest_fb_teasers.txt
-          git add data/history.json data/latest_fb_articles.txt data/latest_linkedin_posts.txt
-          [ -d assets/generated ] && git add assets/generated/ || true
+          git add -A data/history.json data/latest_fb_articles.txt data/latest_linkedin_posts.txt
+          [ -d assets/generated ] && git add -A assets/generated/ || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: update news rotation history, fb articles, linkedin posts & assets [skip ci]"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
-            git push
+            BRANCH="${GITHUB_REF_NAME:-main}"
+            git pull --rebase --autostash origin "$BRANCH"
+            git push origin "HEAD:$BRANCH"
           fi
