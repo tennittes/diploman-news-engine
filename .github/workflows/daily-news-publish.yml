@@ -39,10 +39,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
-      - run: pip install requests cairosvg
+      - name: Install dependencies
+        run: pip install --upgrade pip && pip install "requests>=2.31,<3" "cairosvg>=2.7,<3"
 
       - name: Generate & Push 5 Distinct News Posts
+        id: generate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
@@ -59,5 +62,8 @@ jobs:
           git rm --ignore-unmatch data/latest_fb_teasers.txt
           git add data/history.json data/latest_fb_articles.txt data/latest_linkedin_posts.txt
           [ -d assets/generated ] && git add assets/generated/ || true
-          git diff --cached --quiet || git commit -m "chore: update news rotation history, fb articles, linkedin posts & assets [skip ci]"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update news rotation history, fb articles, linkedin posts & assets [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
+            git push
+          fi
