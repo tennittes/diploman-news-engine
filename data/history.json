@@ -3,27 +3,6 @@
     {
       "date": "2026-12-22",
       "postType": "post1_wire_desk",
-      "leadState": "Kaduna",
-      "theme": "2027 Fiscal Consolidation and Infrastructure Delivery",
-      "bloggerPostId": "5749754610719948261"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post2_deep_dive",
-      "leadState": "Akwa Ibom",
-      "theme": "Institutionalizing the Delivery Chain",
-      "bloggerPostId": "801069408521551726"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post3_intel_memo",
-      "leadState": "Jigawa",
-      "theme": "Institutional Strengthening and Fiscal Consolidation",
-      "bloggerPostId": "796208998907778800"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post1_wire_desk",
       "leadState": "Imo",
       "theme": "Fiscal Consolidation and Capital Infrastructure Delivery",
       "bloggerPostId": "5412501754855836119"
@@ -146,6 +125,27 @@
       "leadState": "Benue",
       "theme": "Festive Security & Public Safety",
       "bloggerPostId": "2657234854534052412"
+    },
+    {
+      "date": "2026-12-25",
+      "postType": "post1_wire_desk",
+      "leadState": "Ekiti",
+      "theme": "Fiscal Reform & Infrastructure",
+      "bloggerPostId": "1176625881796970364"
+    },
+    {
+      "date": "2026-12-25",
+      "postType": "post2_deep_dive",
+      "leadState": "Lagos",
+      "theme": "Integrated Command and Digital Monitoring Systems",
+      "bloggerPostId": "8912041534018693382"
+    },
+    {
+      "date": "2026-12-25",
+      "postType": "post3_intel_memo",
+      "leadState": "Nasarawa",
+      "theme": "Humanitarian Relief & Transit Safety",
+      "bloggerPostId": "654967815105923702"
     }
   ]
 }
