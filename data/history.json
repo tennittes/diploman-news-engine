@@ -1,27 +1,6 @@
 {
   "entries": [
     {
-      "date": "2026-12-22",
-      "postType": "post1_wire_desk",
-      "leadState": "Imo",
-      "theme": "Fiscal Consolidation and Capital Infrastructure Delivery",
-      "bloggerPostId": "5412501754855836119"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post2_deep_dive",
-      "leadState": "Adamawa",
-      "theme": "Legacy consolidation and fiscal transition",
-      "bloggerPostId": "1157926388378754147"
-    },
-    {
-      "date": "2026-12-22",
-      "postType": "post3_intel_memo",
-      "leadState": "Zamfara",
-      "theme": "Security and Risk Briefing",
-      "bloggerPostId": "156124612860526395"
-    },
-    {
       "date": "2026-12-23",
       "postType": "post1_wire_desk",
       "leadState": "Kwara",
@@ -146,6 +125,27 @@
       "leadState": "Nasarawa",
       "theme": "Humanitarian Relief & Transit Safety",
       "bloggerPostId": "654967815105923702"
+    },
+    {
+      "date": "2026-12-25",
+      "postType": "post1_wire_desk",
+      "leadState": "FCT Abuja",
+      "theme": "Infrastructure & Urban Transit Modernisation",
+      "bloggerPostId": "3166411489771488124"
+    },
+    {
+      "date": "2026-12-25",
+      "postType": "post2_deep_dive",
+      "leadState": "Jigawa",
+      "theme": "Subnational Transit and Logistics Execution",
+      "bloggerPostId": "1971272558196982111"
+    },
+    {
+      "date": "2026-12-25",
+      "postType": "post3_intel_memo",
+      "leadState": "Plateau",
+      "theme": "Humanitarian & Public Safety",
+      "bloggerPostId": "149721728696375603"
     }
   ]
 }
