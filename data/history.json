@@ -3,27 +3,6 @@
     {
       "date": "2026-12-23",
       "postType": "post1_wire_desk",
-      "leadState": "Kwara",
-      "theme": "Fiscal Policy & Infrastructure",
-      "bloggerPostId": "431803982164588642"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post2_deep_dive",
-      "leadState": "FCT Abuja",
-      "theme": "Infrastructure Delivery and Asset Activation Mechanisms",
-      "bloggerPostId": "2395154028625493019"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post3_intel_memo",
-      "leadState": "Yobe",
-      "theme": "Humanitarian and Regional Security",
-      "bloggerPostId": "7669366394063759674"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post1_wire_desk",
       "leadState": "Abia",
       "theme": "Infrastructure and Judicial Reform",
       "bloggerPostId": "3316647934788126269"
@@ -146,6 +125,27 @@
       "leadState": "Plateau",
       "theme": "Humanitarian & Public Safety",
       "bloggerPostId": "149721728696375603"
+    },
+    {
+      "date": "2026-12-26",
+      "postType": "post1_wire_desk",
+      "leadState": "Kwara",
+      "theme": "Infrastructure & Fiscal Empowerment",
+      "bloggerPostId": "2230621672846906123"
+    },
+    {
+      "date": "2026-12-26",
+      "postType": "post2_deep_dive",
+      "leadState": "Zamfara",
+      "theme": "Institutionalization of Welfare Registries",
+      "bloggerPostId": "1204763056796334864"
+    },
+    {
+      "date": "2026-12-26",
+      "postType": "post3_intel_memo",
+      "leadState": "Ondo",
+      "theme": "Festive Safety & Communal Stability",
+      "bloggerPostId": "1822790906930128258"
     }
   ]
 }
