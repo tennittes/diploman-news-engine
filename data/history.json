@@ -3,27 +3,6 @@
     {
       "date": "2026-12-23",
       "postType": "post1_wire_desk",
-      "leadState": "Abia",
-      "theme": "Infrastructure and Judicial Reform",
-      "bloggerPostId": "3316647934788126269"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post2_deep_dive",
-      "leadState": "Lagos",
-      "theme": "Institutional Continuity and Asset Management",
-      "bloggerPostId": "2961292614670174044"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post3_intel_memo",
-      "leadState": "Cross River",
-      "theme": "Transit Safety & Emergency Response",
-      "bloggerPostId": "64639948554136647"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post1_wire_desk",
       "leadState": "Kaduna",
       "theme": "Fiscal Policy and Capital Budgeting",
       "bloggerPostId": "3953233927542582525"
@@ -146,6 +125,27 @@
       "leadState": "Ondo",
       "theme": "Festive Safety & Communal Stability",
       "bloggerPostId": "1822790906930128258"
+    },
+    {
+      "date": "2026-12-27",
+      "postType": "post1_wire_desk",
+      "leadState": "Edo",
+      "theme": "Power Infrastructure & Public Service Restoration",
+      "bloggerPostId": "1781418709150131506"
+    },
+    {
+      "date": "2026-12-27",
+      "postType": "post2_deep_dive",
+      "leadState": "Rivers",
+      "theme": "Federal-Subnational Synergy and Institutional Handshakes",
+      "bloggerPostId": "1419162945417938278"
+    },
+    {
+      "date": "2026-12-27",
+      "postType": "post3_intel_memo",
+      "leadState": "Kaduna",
+      "theme": "Humanitarian Resilience and Communal Stability",
+      "bloggerPostId": "2348555864563953821"
     }
   ]
 }
