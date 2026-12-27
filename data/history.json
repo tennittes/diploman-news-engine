@@ -3,27 +3,6 @@
     {
       "date": "2026-12-23",
       "postType": "post1_wire_desk",
-      "leadState": "Kaduna",
-      "theme": "Fiscal Policy and Capital Budgeting",
-      "bloggerPostId": "3953233927542582525"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post2_deep_dive",
-      "leadState": "Jigawa",
-      "theme": "Institutional Continuity and Asset Maintenance",
-      "bloggerPostId": "9192856147860453380"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post3_intel_memo",
-      "leadState": "Plateau",
-      "theme": "Festive Mobility Safety and Energy Corridor Stability",
-      "bloggerPostId": "4253686860296177426"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post1_wire_desk",
       "leadState": "Imo",
       "theme": "Fiscal Policy and Industrialisation",
       "bloggerPostId": "4014525408337940380"
@@ -146,6 +125,27 @@
       "leadState": "Kaduna",
       "theme": "Humanitarian Resilience and Communal Stability",
       "bloggerPostId": "2348555864563953821"
+    },
+    {
+      "date": "2026-12-27",
+      "postType": "post1_wire_desk",
+      "leadState": "Ekiti",
+      "theme": "Fiscal Infrastructure and Digital Governance",
+      "bloggerPostId": "2220822960173821488"
+    },
+    {
+      "date": "2026-12-27",
+      "postType": "post2_deep_dive",
+      "leadState": "Lagos",
+      "theme": "Institutional Oversight and PPP Governance",
+      "bloggerPostId": "4543096765808487907"
+    },
+    {
+      "date": "2026-12-27",
+      "postType": "post3_intel_memo",
+      "leadState": "Katsina",
+      "theme": "Border Security & Community Vigilance",
+      "bloggerPostId": "3086768431032995599"
     }
   ]
 }
