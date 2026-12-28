@@ -1,27 +1,6 @@
 {
   "entries": [
     {
-      "date": "2026-12-23",
-      "postType": "post1_wire_desk",
-      "leadState": "Imo",
-      "theme": "Fiscal Policy and Industrialisation",
-      "bloggerPostId": "4014525408337940380"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post2_deep_dive",
-      "leadState": "Adamawa",
-      "theme": "Transition-Year Fiscal Continuity and Project Completion Mechanisms",
-      "bloggerPostId": "4617860932449512505"
-    },
-    {
-      "date": "2026-12-23",
-      "postType": "post3_intel_memo",
-      "leadState": "Zamfara",
-      "theme": "Kinetic Clearance & Festive Safety",
-      "bloggerPostId": "2143987838607586170"
-    },
-    {
       "date": "2026-12-24",
       "postType": "post1_wire_desk",
       "leadState": "Edo",
@@ -146,6 +125,27 @@
       "leadState": "Katsina",
       "theme": "Border Security & Community Vigilance",
       "bloggerPostId": "3086768431032995599"
+    },
+    {
+      "date": "2026-12-28",
+      "postType": "post1_wire_desk",
+      "leadState": "Jigawa",
+      "theme": "Energy Reform & Infrastructure",
+      "bloggerPostId": "3053415315035048150"
+    },
+    {
+      "date": "2026-12-28",
+      "postType": "post2_deep_dive",
+      "leadState": "Abia",
+      "theme": "Institutionalization of Service Delivery and Maintenance",
+      "bloggerPostId": "5138694680190313832"
+    },
+    {
+      "date": "2026-12-28",
+      "postType": "post3_intel_memo",
+      "leadState": "Cross River",
+      "theme": "Crowd Safety & Emergency Response",
+      "bloggerPostId": "3261967233206487701"
     }
   ]
 }
