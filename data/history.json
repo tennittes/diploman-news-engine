@@ -1,27 +1,6 @@
 {
   "entries": [
     {
-      "date": "2026-12-24",
-      "postType": "post1_wire_desk",
-      "leadState": "Edo",
-      "theme": "Fiscal Policy & Infrastructure",
-      "bloggerPostId": "609762685132366919"
-    },
-    {
-      "date": "2026-12-24",
-      "postType": "post2_deep_dive",
-      "leadState": "Oyo",
-      "theme": "Fiscal Execution and Transparency Mechanisms",
-      "bloggerPostId": "6348651766147785256"
-    },
-    {
-      "date": "2026-12-24",
-      "postType": "post3_intel_memo",
-      "leadState": "Benue",
-      "theme": "Festive Security & Public Safety",
-      "bloggerPostId": "2657234854534052412"
-    },
-    {
       "date": "2026-12-25",
       "postType": "post1_wire_desk",
       "leadState": "Ekiti",
@@ -146,6 +125,27 @@
       "leadState": "Cross River",
       "theme": "Crowd Safety & Emergency Response",
       "bloggerPostId": "3261967233206487701"
+    },
+    {
+      "date": "2026-12-28",
+      "postType": "post1_wire_desk",
+      "leadState": "Plateau",
+      "theme": "Infrastructure & Governance",
+      "bloggerPostId": "2557129590742704228"
+    },
+    {
+      "date": "2026-12-28",
+      "postType": "post2_deep_dive",
+      "leadState": "Bauchi",
+      "theme": "Regulatory Institutionalization and Administrative Enforcement",
+      "bloggerPostId": "4461445866077990913"
+    },
+    {
+      "date": "2026-12-28",
+      "postType": "post3_intel_memo",
+      "leadState": "Osun",
+      "theme": "Law Enforcement and Hazard Mitigation",
+      "bloggerPostId": "6432574709120541581"
     }
   ]
 }
