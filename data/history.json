@@ -3,27 +3,6 @@
     {
       "date": "2026-12-25",
       "postType": "post1_wire_desk",
-      "leadState": "Ekiti",
-      "theme": "Fiscal Reform & Infrastructure",
-      "bloggerPostId": "1176625881796970364"
-    },
-    {
-      "date": "2026-12-25",
-      "postType": "post2_deep_dive",
-      "leadState": "Lagos",
-      "theme": "Integrated Command and Digital Monitoring Systems",
-      "bloggerPostId": "8912041534018693382"
-    },
-    {
-      "date": "2026-12-25",
-      "postType": "post3_intel_memo",
-      "leadState": "Nasarawa",
-      "theme": "Humanitarian Relief & Transit Safety",
-      "bloggerPostId": "654967815105923702"
-    },
-    {
-      "date": "2026-12-25",
-      "postType": "post1_wire_desk",
       "leadState": "FCT Abuja",
       "theme": "Infrastructure & Urban Transit Modernisation",
       "bloggerPostId": "3166411489771488124"
@@ -146,6 +125,27 @@
       "leadState": "Osun",
       "theme": "Law Enforcement and Hazard Mitigation",
       "bloggerPostId": "6432574709120541581"
+    },
+    {
+      "date": "2026-12-29",
+      "postType": "post1_wire_desk",
+      "leadState": "Zamfara",
+      "theme": "Fiscal Governance",
+      "bloggerPostId": "440566360118935365"
+    },
+    {
+      "date": "2026-12-29",
+      "postType": "post2_deep_dive",
+      "leadState": "Imo",
+      "theme": "Integrated Infrastructure Lifecycle Management",
+      "bloggerPostId": "3319710924422758883"
+    },
+    {
+      "date": "2026-12-29",
+      "postType": "post3_intel_memo",
+      "leadState": "FCT Abuja",
+      "theme": "Public Health & Urban Safety",
+      "bloggerPostId": "9184464921925896780"
     }
   ]
 }
