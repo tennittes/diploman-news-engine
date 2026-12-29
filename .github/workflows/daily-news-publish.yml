@@ -35,7 +35,7 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-          BLOGGER_IS_DRAFT: "true"
+          BLOGGER_IS_DRAFT: "false"
         run: python scripts/generate_and_publish.py
 
       - name: Save Rotation History, FB Articles, LinkedIn Posts & Assets
