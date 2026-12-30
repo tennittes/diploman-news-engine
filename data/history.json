@@ -1,27 +1,6 @@
 {
   "entries": [
     {
-      "date": "2026-12-25",
-      "postType": "post1_wire_desk",
-      "leadState": "FCT Abuja",
-      "theme": "Infrastructure & Urban Transit Modernisation",
-      "bloggerPostId": "3166411489771488124"
-    },
-    {
-      "date": "2026-12-25",
-      "postType": "post2_deep_dive",
-      "leadState": "Jigawa",
-      "theme": "Subnational Transit and Logistics Execution",
-      "bloggerPostId": "1971272558196982111"
-    },
-    {
-      "date": "2026-12-25",
-      "postType": "post3_intel_memo",
-      "leadState": "Plateau",
-      "theme": "Humanitarian & Public Safety",
-      "bloggerPostId": "149721728696375603"
-    },
-    {
       "date": "2026-12-26",
       "postType": "post1_wire_desk",
       "leadState": "Kwara",
@@ -146,6 +125,27 @@
       "leadState": "FCT Abuja",
       "theme": "Public Health & Urban Safety",
       "bloggerPostId": "9184464921925896780"
+    },
+    {
+      "date": "2026-12-30",
+      "postType": "post1_wire_desk",
+      "leadState": "Sokoto",
+      "theme": "Aviation Infrastructure & Agricultural Mechanization",
+      "bloggerPostId": "5073536177169707331"
+    },
+    {
+      "date": "2026-12-30",
+      "postType": "post2_deep_dive",
+      "leadState": "Anambra",
+      "theme": "Fiscal Enactment and Capital Expenditure (Capex) Alignment",
+      "bloggerPostId": "4727647507780539336"
+    },
+    {
+      "date": "2026-12-30",
+      "postType": "post3_intel_memo",
+      "leadState": "Niger",
+      "theme": "Transit Hazards & Community Recovery",
+      "bloggerPostId": "3400150473456826910"
     }
   ]
 }
