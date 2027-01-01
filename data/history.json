@@ -3,27 +3,6 @@
     {
       "date": "2026-12-27",
       "postType": "post1_wire_desk",
-      "leadState": "Edo",
-      "theme": "Power Infrastructure & Public Service Restoration",
-      "bloggerPostId": "1781418709150131506"
-    },
-    {
-      "date": "2026-12-27",
-      "postType": "post2_deep_dive",
-      "leadState": "Rivers",
-      "theme": "Federal-Subnational Synergy and Institutional Handshakes",
-      "bloggerPostId": "1419162945417938278"
-    },
-    {
-      "date": "2026-12-27",
-      "postType": "post3_intel_memo",
-      "leadState": "Kaduna",
-      "theme": "Humanitarian Resilience and Communal Stability",
-      "bloggerPostId": "2348555864563953821"
-    },
-    {
-      "date": "2026-12-27",
-      "postType": "post1_wire_desk",
       "leadState": "Ekiti",
       "theme": "Fiscal Infrastructure and Digital Governance",
       "bloggerPostId": "2220822960173821488"
@@ -146,6 +125,27 @@
       "leadState": "Edo",
       "theme": "Community Reintegration & Transit Hazards",
       "bloggerPostId": "6088741067718258310"
+    },
+    {
+      "date": "2027-01-01",
+      "postType": "post1_wire_desk",
+      "leadState": "Plateau",
+      "theme": "Fiscal Policy & Land Administration",
+      "bloggerPostId": "1350261161463203854"
+    },
+    {
+      "date": "2027-01-01",
+      "postType": "post2_deep_dive",
+      "leadState": "Enugu",
+      "theme": "Infrastructure Maintenance and Human Capital Continuity Mechanisms",
+      "bloggerPostId": "938809102356849583"
+    },
+    {
+      "date": "2027-01-01",
+      "postType": "post3_intel_memo",
+      "leadState": "Katsina",
+      "theme": "Transit Hazards & Humanitarian Relief",
+      "bloggerPostId": "6586643495794663710"
     }
   ]
 }
