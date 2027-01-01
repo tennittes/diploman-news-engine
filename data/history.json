@@ -1,27 +1,6 @@
 {
   "entries": [
     {
-      "date": "2026-12-27",
-      "postType": "post1_wire_desk",
-      "leadState": "Ekiti",
-      "theme": "Fiscal Infrastructure and Digital Governance",
-      "bloggerPostId": "2220822960173821488"
-    },
-    {
-      "date": "2026-12-27",
-      "postType": "post2_deep_dive",
-      "leadState": "Lagos",
-      "theme": "Institutional Oversight and PPP Governance",
-      "bloggerPostId": "4543096765808487907"
-    },
-    {
-      "date": "2026-12-27",
-      "postType": "post3_intel_memo",
-      "leadState": "Katsina",
-      "theme": "Border Security & Community Vigilance",
-      "bloggerPostId": "3086768431032995599"
-    },
-    {
       "date": "2026-12-28",
       "postType": "post1_wire_desk",
       "leadState": "Jigawa",
@@ -146,6 +125,27 @@
       "leadState": "Katsina",
       "theme": "Transit Hazards & Humanitarian Relief",
       "bloggerPostId": "6586643495794663710"
+    },
+    {
+      "date": "2027-01-01",
+      "postType": "post1_wire_desk",
+      "leadState": "Ogun",
+      "theme": "Fiscal Governance",
+      "bloggerPostId": "4208051373660180966"
+    },
+    {
+      "date": "2027-01-01",
+      "postType": "post2_deep_dive",
+      "leadState": "Lagos",
+      "theme": "Workforce and Institutional Capacity",
+      "bloggerPostId": "6025731969923881853"
+    },
+    {
+      "date": "2027-01-01",
+      "postType": "post3_intel_memo",
+      "leadState": "Zamfara",
+      "theme": "Political Violence Deterrence & Metropolitan Safety",
+      "bloggerPostId": "6540216844860707889"
     }
   ]
 }
