@@ -3,27 +3,6 @@
     {
       "date": "2026-12-28",
       "postType": "post1_wire_desk",
-      "leadState": "Jigawa",
-      "theme": "Energy Reform & Infrastructure",
-      "bloggerPostId": "3053415315035048150"
-    },
-    {
-      "date": "2026-12-28",
-      "postType": "post2_deep_dive",
-      "leadState": "Abia",
-      "theme": "Institutionalization of Service Delivery and Maintenance",
-      "bloggerPostId": "5138694680190313832"
-    },
-    {
-      "date": "2026-12-28",
-      "postType": "post3_intel_memo",
-      "leadState": "Cross River",
-      "theme": "Crowd Safety & Emergency Response",
-      "bloggerPostId": "3261967233206487701"
-    },
-    {
-      "date": "2026-12-28",
-      "postType": "post1_wire_desk",
       "leadState": "Plateau",
       "theme": "Infrastructure & Governance",
       "bloggerPostId": "2557129590742704228"
@@ -146,6 +125,27 @@
       "leadState": "Zamfara",
       "theme": "Political Violence Deterrence & Metropolitan Safety",
       "bloggerPostId": "6540216844860707889"
+    },
+    {
+      "date": "2027-01-02",
+      "postType": "post1_wire_desk",
+      "leadState": "Ondo",
+      "theme": "Fiscal Governance",
+      "bloggerPostId": "5613931863524551416"
+    },
+    {
+      "date": "2027-01-02",
+      "postType": "post2_deep_dive",
+      "leadState": "Kano",
+      "theme": "Specialized Human Capital Pipelines",
+      "bloggerPostId": "1727809072432754314"
+    },
+    {
+      "date": "2027-01-02",
+      "postType": "post3_intel_memo",
+      "leadState": "FCT Abuja",
+      "theme": "Transit Safety & Humanitarian Resilience",
+      "bloggerPostId": "2619400619882910071"
     }
   ]
 }
